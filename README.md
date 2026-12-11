@@ -157,6 +157,4 @@ Compatibility with future Star Citizen updates is not guaranteed.
 
 ---
 
-**No mission too far. No task too small.**
-
 — Jaeger, SCSAM Project
