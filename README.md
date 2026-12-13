@@ -9,47 +9,43 @@
 
 ## About
 
-SCSAM is a free, open-source cockpit audio assistance application for Star Citizen, inspired by aviation warning systems and the iconic "Bitching Betty".
+SCSAM is a free, open-source cockpit audio assistance application for Star Citizen, inspired by military aviation warning systems and the iconic "Bitching Betty".
 
 SCSAM monitors ship conditions through the local gRPC telemetry interface and generates audible flight and combat warnings.
 
-The application operates externally and is designed without game file modification, game memory reading or gameplay automation.
+The application is designed to operate externally without modifying game files, reading game memory or automating gameplay.
 
 ## Current Features
 
 - Live telemetry monitoring
 - Automatic ship detection
 - Two-stage proximity warnings
-- Hostile radar lock alerts
-- Incoming missile alerts
+- Hostile radar lock warnings
+- Incoming missile warnings
 - Custom voice announcements
 - Warning prioritisation
 - Automatic telemetry reconnection
 
 ## Project Status
 
-**Version 0.5.1 — Early Alpha**
+Version 0.5.1 — Early Alpha
 
-Initial testing has been conducted in Arena Commander.
+Development and testing are ongoing.
 
-Development is ongoing. False warnings, bugs and compatibility problems may occur.
+False warnings, bugs and compatibility issues may occur.
 
 ## Requirements
 
 - Windows
 - Star Citizen
-- Python 3.14
+- Python
 - pygame-ce
 - grpcio
 - protobuf
 - Compatible telemetry schema
 - Compatible audio assets
 
-## Installation
-
-Complete installation instructions are currently being prepared.
-
-### Enable Telemetry
+## Enable Telemetry
 
 Open PowerShell and enter:
 
@@ -61,15 +57,11 @@ Local telemetry endpoint:
 
     127.0.0.1:2942
 
-### Running SCSAM
+## Running SCSAM
 
-With the necessary dependencies and assets installed:
+With the required dependencies, schemas and assets installed:
 
     python main.py
-
-### Telemetry Debugging
-
-    python telemetry_decoder.py
 
 ## Development Roadmap
 
@@ -78,13 +70,11 @@ With the necessary dependencies and assets installed:
 - [ ] Ground Proximity Warning System (GPWS)
 - [ ] Altitude callouts
 - [ ] Sink rate warnings
-- [ ] Predictive terrain warnings
+- [ ] Pull-up warnings
 - [ ] Landing assistance
-- [ ] Master obstacle warning
 
 ### Combat Assistance
 
-- [ ] Outgoing missile lock confirmation
 - [ ] Advanced radar warning receiver
 - [ ] Hull damage warnings
 - [ ] Shield warnings
@@ -104,7 +94,6 @@ With the necessary dependencies and assets installed:
 - [ ] User-defined MP3 and WAV alerts
 - [ ] Restore default sounds
 - [ ] Adjustable warning volumes
-- [ ] Configurable warning priorities
 - [ ] Individual warning toggles
 - [ ] Configurable master acknowledgement keybind
 - [ ] Graphical user interface
@@ -114,16 +103,13 @@ With the necessary dependencies and assets installed:
 
 Community contributions are welcome.
 
-You can contribute through:
-
-- Telemetry research
 - Software development
+- Telemetry research
 - Bug reporting
 - Ship compatibility testing
 - Documentation
 - Original audio production
 - Feature suggestions
-- Performance improvements
 
 ## Development Philosophy
 
@@ -137,43 +123,51 @@ No subscriptions. No paywalls. No paid features.
 
 ## Acknowledgements
 
-Special thanks to Sokren, developer of SC Telemetry Deck, for his telemetry research and permission to reuse his project's schema files, subject to applicable licensing conditions.
+Special thanks to Sokren, developer of SC Telemetry Deck, for his telemetry research and permission to reuse his project's schema files.
 
-Upstream project:
+Upstream repository:
 https://github.com/Sokren/sc-telemetry-deck
 
 Upstream licence: Mozilla Public License 2.0 (MPL-2.0).
 
-Permission discussion:
-https://github.com/Sokren/sc-telemetry-deck/issues/3
+The upstream developer has permitted reuse of:
+
+- schema/sc_extrait.desc
+- schema/sc_extrait.proto
+
+Alternatively, these schemas may be extracted locally using the upstream extraction tool:
+
+- tools/sc_extract_proto.py
+
+The underlying telemetry schema content originates from Star Citizen and remains the intellectual property of Cloud Imperium Games.
 
 ## Licence
 
 Independently developed SCSAM source code is licensed under the MIT License.
 
-Third-party components remain subject to their respective licences and copyright notices.
+Third-party files remain subject to their respective licences and copyright notices.
 
-Audio assets and voice recordings may be subject to separate licensing conditions.
+- [MIT License](LICENSE)
+- [Upstream MPL-2.0 Licence](LICENSES/MPL-2.0.txt)
+- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 
-The underlying Star Citizen telemetry schema originates from Cloud Imperium Games.
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for further information.
+Audio assets are subject to separate licensing conditions.
 
 ## Telemetry and Distribution Status
 
-Clarification from Cloud Imperium Games regarding permitted telemetry usage and redistribution of extracted schema files is being sought.
+Clarification from Cloud Imperium Games regarding telemetry usage and redistribution of extracted schema files is pending.
 
-Public distribution of extracted telemetry schemas and executable packages containing them is intended to remain on hold pending clarification.
+Permission from the upstream developer does not constitute authorization from Cloud Imperium Games.
 
-Permission from third-party developers does not constitute authorization from Cloud Imperium Games.
+Pending clarification, SCSAM intends to withhold public distribution of extracted telemetry schemas and executable packages containing them.
 
 ## Disclaimer
 
-SCSAM is an unofficial community project and is not affiliated with, sponsored by or endorsed by Cloud Imperium Games or Roberts Space Industries.
+SCSAM is an independent, unofficial, non-commercial community project.
+
+SCSAM is not affiliated with, sponsored by or endorsed by Cloud Imperium Games or Roberts Space Industries.
 
 Star Citizen and associated intellectual property belong to their respective rights holders.
-
-Future game compatibility is not guaranteed.
 
 Official website:
 https://robertsspaceindustries.com/
