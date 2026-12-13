@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# SCSAM telemetry schemas
+/Schema/*.desc
+/Schema/*.proto
+
+# SCSAM executable builds
+/dist/
+/build/
+*.exe
+
+# SCSAM local user settings
+/user_sounds/
+/user_settings.json
