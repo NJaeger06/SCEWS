@@ -1,4 +1,3 @@
-
 # SCSAM — Star Citizen Sound Assist Module
 
 **Fly by instinct. Listen to your ship.**
@@ -10,36 +9,36 @@
 
 ## About
 
-SCSAM is a free, open-source audio assistance system for Star Citizen, inspired by real-world aviation warning systems and the iconic "Bitching Betty".
+SCSAM is a free, open-source cockpit audio assistance application for Star Citizen, inspired by aviation warning systems and the iconic "Bitching Betty".
 
-The project uses Star Citizen's gRPC telemetry interface to monitor live ship conditions and provide custom audible warnings, improving situational awareness and cockpit immersion.
+SCSAM monitors ship conditions through the local gRPC telemetry interface and generates audible flight and combat warnings.
 
-SCSAM is designed to operate externally, without modifying game files or automating player controls.
+The application operates externally and is designed without game file modification, game memory reading or gameplay automation.
 
 ## Current Features
 
-- Live ship telemetry monitoring
+- Live telemetry monitoring
 - Automatic ship detection
 - Two-stage proximity warnings
-- Enemy missile lock warning
-- Incoming missile warning
+- Hostile radar lock alerts
+- Incoming missile alerts
 - Custom voice announcements
-- Intelligent warning prioritisation
+- Warning prioritisation
 - Automatic telemetry reconnection
 
 ## Project Status
 
 **Version 0.5.1 — Early Alpha**
 
-The core warning system has been tested in Arena Commander.
+Initial testing has been conducted in Arena Commander.
 
-This project is under active development. Bugs, false warnings and compatibility issues may occur, particularly following Star Citizen updates.
+Development is ongoing. False warnings, bugs and compatibility problems may occur.
 
 ## Requirements
 
 - Windows
 - Star Citizen
-- Python 3.14 (current development environment)
+- Python 3.14
 - pygame-ce
 - grpcio
 - protobuf
@@ -48,46 +47,40 @@ This project is under active development. Bugs, false warnings and compatibility
 
 ## Installation
 
-Full installation instructions and dependency files are currently being prepared.
+Complete installation instructions are currently being prepared.
 
-### Enable Star Citizen Telemetry
+### Enable Telemetry
 
 Open PowerShell and enter:
 
     setx GRPC_CLIENT_SERVER_ENABLED true
 
-Completely restart the RSI Launcher and Star Citizen after executing the command.
+Restart the RSI Launcher and Star Citizen.
 
-SCSAM connects to the local telemetry interface at:
+Local telemetry endpoint:
 
     127.0.0.1:2942
 
 ### Running SCSAM
 
-Once all dependencies and required assets are installed, launch Star Citizen and run:
+With the necessary dependencies and assets installed:
 
     python main.py
 
 ### Telemetry Debugging
 
-Developers can monitor available telemetry using:
-
     python telemetry_decoder.py
 
-## Future Vision
-
-The long-term goal of SCSAM is to become a modular, intelligent audio avionics assistance system.
-
-Rather than simply repeating existing in-game warnings, SCSAM aims to combine available telemetry data to generate additional flight and combat advisories.
+## Development Roadmap
 
 ### Flight Assistance
 
 - [ ] Ground Proximity Warning System (GPWS)
-- [ ] Altitude monitoring
-- [ ] Descent rate monitoring
+- [ ] Altitude callouts
+- [ ] Sink rate warnings
 - [ ] Predictive terrain warnings
 - [ ] Landing assistance
-- [ ] Distinct master obstacle warning
+- [ ] Master obstacle warning
 
 ### Combat Assistance
 
@@ -103,58 +96,93 @@ Rather than simply repeating existing in-game warnings, SCSAM aims to combine av
 - [ ] Bingo fuel
 - [ ] Bingo countermeasures
 - [ ] Countermeasure depletion warnings
-- [ ] Ammunition warnings, if supported by telemetry
+- [ ] Ammunition monitoring
 
 ### Customisation and Accessibility
 
 - [ ] Custom voice packs
+- [ ] User-defined MP3 and WAV alerts
+- [ ] Restore default sounds
 - [ ] Adjustable warning volumes
 - [ ] Configurable warning priorities
 - [ ] Individual warning toggles
+- [ ] Configurable master acknowledgement keybind
 - [ ] Graphical user interface
 - [ ] Standalone Windows executable
 
 ## Contributing
 
-Community contributions are welcome!
+Community contributions are welcome.
 
-You do not need to be an experienced programmer to contribute.
+You can contribute through:
 
-Ways to help include:
-
-- Exploring Star Citizen telemetry
-- Developing new warning systems
-- Reporting bugs
-- Testing different ships
-- Improving documentation
-- Creating original warning sounds
-- Suggesting new features
-- Improving code performance and reliability
-
-Feel free to open an issue, submit a pull request or propose an improvement.
+- Telemetry research
+- Software development
+- Bug reporting
+- Ship compatibility testing
+- Documentation
+- Original audio production
+- Feature suggestions
+- Performance improvements
 
 ## Development Philosophy
 
-SCSAM is a passion project made by players, for players.
+Developed by players, for players.
 
-AI-assisted programming is openly acknowledged as part of the project's development process.
+AI-assisted programming is openly acknowledged as part of the development process.
 
-The intention is to keep SCSAM free, accessible and community-driven.
+SCSAM is intended to remain free and community-driven.
 
 No subscriptions. No paywalls. No paid features.
 
+## Acknowledgements
+
+Special thanks to Sokren, developer of SC Telemetry Deck, for his telemetry research and permission to reuse his project's schema files, subject to applicable licensing conditions.
+
+Upstream project:
+https://github.com/Sokren/sc-telemetry-deck
+
+Upstream licence: Mozilla Public License 2.0 (MPL-2.0).
+
+Permission discussion:
+https://github.com/Sokren/sc-telemetry-deck/issues/3
+
 ## Licence
 
-The original SCSAM source code is released under the MIT License.
+Independently developed SCSAM source code is licensed under the MIT License.
 
-Third-party audio assets, voice recordings and telemetry schemas may be subject to separate licensing conditions.
+Third-party components remain subject to their respective licences and copyright notices.
+
+Audio assets and voice recordings may be subject to separate licensing conditions.
+
+The underlying Star Citizen telemetry schema originates from Cloud Imperium Games.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for further information.
+
+## Telemetry and Distribution Status
+
+Clarification from Cloud Imperium Games regarding permitted telemetry usage and redistribution of extracted schema files is being sought.
+
+Public distribution of extracted telemetry schemas and executable packages containing them is intended to remain on hold pending clarification.
+
+Permission from third-party developers does not constitute authorization from Cloud Imperium Games.
 
 ## Disclaimer
 
 SCSAM is an unofficial community project and is not affiliated with, sponsored by or endorsed by Cloud Imperium Games or Roberts Space Industries.
 
-Compatibility with future Star Citizen updates is not guaranteed.
+Star Citizen and associated intellectual property belong to their respective rights holders.
+
+Future game compatibility is not guaranteed.
+
+Official website:
+https://robertsspaceindustries.com/
+
+Official Fankit and Fandom FAQ:
+https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ
 
 ---
+
+**No mission too far. No task too small.**
 
 — Jaeger, SCSAM Project
