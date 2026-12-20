@@ -1,402 +1,420 @@
 
+"""SCSAM v0.12.0 - Independent Radar Warning Audio Engine."""
+
+from array import array
+import time
 import pygame
-import threading
-from pathlib import Path
 
+from settings import VOLUMES
+from custom_sounds import load_clip
 
-# ==========================================
-# SCSAM - Star Citizen Sound Assist Module
-# Version 0.3
-# Audio Engine
-# ==========================================
+from voice_packs import ASSETS, LEVELS, VOICES, load_pack, default_voice
 
-BASE_DIR = Path(__file__).resolve().parent
-VOICE_DIR = BASE_DIR / "Assets" / "Voices"
-BEEP_DIR = BASE_DIR / "Assets" / "warning Beeps"
-
-
-# ==========================================
-# VOICE ASSETS
-# ==========================================
-
-VOICE_FILES = {
-    "MISSILE": "Missile.mp3",
-    "LOCK": "Lock.mp3",
-    "ENEMY_LOCK": "EnemyLock.mp3",
-    "OBSTACLE": "Obstacle.mp3",
-    "HULL_CRITICAL": "Hull critical!.mp3",
-    "SHIELDS_DOWN": "Shields down!.mp3",
-    "SHIELDS_CRITICAL": "ShieldsCritical.mp3",
-    "TAKING_DAMAGE": "Taking Damage.mp3",
-    "COOLING_CRITICAL": "Cooling critical!.mp3",
-    "POWER_CRITICAL": "Power critical!.mp3",
-    "THRUSTER_WARNING": "Thruster warning!.mp3",
-    "WEAPONS_CRITICAL": "Weapons critical!.mp3",
-    "BINGO_FUEL": "Bingo fuel!.mp3",
-    "BINGO_CM": "Bingo countermeasures!.mp3",
-    "CM_DEPLETED": "Countermeasures depleted!.mp3",
+TONES = {
+    "MISSILE": "MissileIncoming",
+    "LOCK": "RWR",
+    "RED": "Collision",
+    "YELLOW": "Proximity",
+    "TARGET": "TargetLock",
+    "PULL": "WoopWoop"
 }
 
-
-# ==========================================
-# WARNING SOUND ASSETS
-# ==========================================
-
-BEEP_FILES = {
-    "MISSILE_LOCK": "MissileLockBeep.wav",
-    "ENEMY_LOCK": "RWRDEDODEDO.wav",
-    "INCOMING_MISSILE": "Smokeinthespace.wav",
-    "OBSTACLE": "woop_woop.mp3",
-}
-
-
-# ==========================================
-# AUDIO ENGINE
-# ==========================================
 
 class AudioEngine:
 
-    def __init__(self):
+    def __init__(self, voice_pack="Vesper"):
 
-        pygame.mixer.init(
-            frequency=44100,
-            size=-16,
-            channels=2,
-            buffer=512
-        )
+        pygame.mixer.init(48000, -16, 2, 512)
+        pygame.mixer.set_num_channels(8)
+        pygame.mixer.set_reserved(3)
 
-        self.voice_channel = pygame.mixer.Channel(0)
-        self.beep_channel = pygame.mixer.Channel(1)
+        # Independent audio channels
+        self.voice = pygame.mixer.Channel(0)
+        self.tone = pygame.mixer.Channel(1)
+        self.radar = pygame.mixer.Channel(2)
 
-        self.voices = {}
-        self.beeps = {}
+        self.v = {}
+        self.b = {}
 
-        self.voice_channel.set_volume(1.0)
-        self.beep_channel.set_volume(0.5)
+        self.state = None
+        self.radar_active = False
 
-        self.obstacle_stop = threading.Event()
-        self.obstacle_thread = None
+        print("=" * 50)
+        print("SCSAM AUDIO ENGINE v0.12.0")
+        print("=" * 50)
 
-        self.load_audio()
-
-    # ======================================
-    # LOAD AUDIO
-    # ======================================
-
-    def load_audio(self):
-
-        print("[SCSAM] Loading audio assets...")
-
-        for event, filename in VOICE_FILES.items():
-
-            path = VOICE_DIR / filename
-
+        pack = load_pack(voice_pack)
+        for key in VOICES:
             try:
+                self.v[key] = load_clip("Voice", key, lambda: default_voice(pack, key))
+            except (OSError, ValueError, pygame.error) as exc:
+                print("[MISSING OR UNREADABLE]", key, exc)
 
-                self.voices[event] = pygame.mixer.Sound(
-                    str(path)
-                )
+        for key, name in TONES.items():
 
-                print(f"[OK] Voice: {event}")
-
-            except (pygame.error, OSError) as error:
-
-                print(f"[ERROR] {filename}: {error}")
-
-        for event, filename in BEEP_FILES.items():
-
-            path = BEEP_DIR / filename
-
-            try:
-
-                self.beeps[event] = pygame.mixer.Sound(
-                    str(path)
-                )
-
-                print(f"[OK] Beep: {event}")
-
-            except (pygame.error, OSError) as error:
-
-                print(f"[ERROR] {filename}: {error}")
+            self.load(
+                self.b,
+                key,
+                ASSETS / "warning Beeps" / f"SCSAM_{name}.wav"
+            )
 
         print(
-            f"[SCSAM] Loaded {len(self.voices)} voices "
-            f"and {len(self.beeps)} warning sounds."
+            f"Loaded {len(self.v)}/{len(VOICES)} voices "
+            f"and {len(self.b)}/{len(TONES)} tones."
         )
 
-    # ======================================
-    # PLAY VOICE
-    # ======================================
+        # Preserve the one-second obstacle repeat interval.
+        if "RED" in self.v:
 
-    def play_voice(self, event):
+            rate, bits, channels = pygame.mixer.get_init()
 
-        if event in self.voices:
+            raw = self.v["RED"].get_raw()
 
-            self.voice_channel.play(
-                self.voices[event]
+            self.v["RED"] = pygame.mixer.Sound(
+                buffer=raw.ljust(
+                    rate * channels * (abs(bits) // 8),
+                    b"\x00"
+                )
             )
 
-            print(f"[BETTY] {event}")
+        self.terrain_parts = (
+            ("warning", array("h", self.b["PULL"].get_raw()) if "PULL" in self.b else ()),
+            ("voice", array("h", self.v["PULL"].get_raw()) if "PULL" in self.v else ()),
+        )
+        self.terrain_gains = None
+        self.set_volumes(VOLUMES)
 
-        else:
+        print("[OK] Voice channel online.")
+        print("[OK] Main warning channel online.")
+        print("[OK] Independent radar channel online.")
+        print("=" * 50)
 
-            print(f"[ERROR] Unknown voice: {event}")
+    def replace_sound(self, kind, key, sound):
+        """Runs on the monitor thread. Never retrigger an acknowledged alert."""
+        voice = kind == "Voice"
+        table = self.v if voice else self.b
+        old = table.get(key)
+        if voice and key == "RED":
+            rate, bits, channels = pygame.mixer.get_init()
+            raw = sound.get_raw().ljust(rate * channels * (abs(bits) // 8), bytes(1))
+            sound = pygame.mixer.Sound(buffer=raw)
+        # Refreshing an unchanged pack must not restart an active loop.
+        if old is not None and key in ("RED", "PULL") and old.get_raw() == sound.get_raw():
+            return
+        table[key] = sound
+        if key == "PULL":
+            self.terrain_parts = tuple(
+                (group, array("h", sounds[key].get_raw()) if key in sounds else ())
+                for group, sounds in (("warning", self.b), ("voice", self.v)))
+            self.terrain_gains = None
+            if self.state == "PULL" and self.voice.get_busy():
+                self.speak("TERRAIN", True)
+            return
+        channel = self.voice if voice else self.radar if key == "LOCK" else self.tone
+        if old is not None and channel.get_sound() is old and channel.get_busy():
+            if not voice or key == "RED":
+                channel.play(sound, loops=-1)
+            # A spoken one-shot finishes naturally. The next call uses the new clip.
 
-    # ======================================
-    # PLAY WARNING SOUND
-    # ======================================
+    def set_volumes(self, volumes):
+        self.volumes = volumes
+        master = volumes["master"]
+        self.voice.set_volume(master * (1 if self.state == "PULL" else volumes["voice"]))
+        self.tone.set_volume(master * volumes["warning"])
+        self.radar.set_volume(master * volumes["radar"])
+        if self.state == "PULL" and self.terrain_gains != self.pull_gains():
+            self.speak("TERRAIN", True)
 
-    def play_beep(self, event, loop=False):
+    def pull_gains(self):
+        return tuple(self.volumes[key] for key, _ in self.terrain_parts)
 
-        if event in self.beeps:
+    def prepare_terrain(self):
+        gains = self.pull_gains()
+        if gains == self.terrain_gains:
+            return
+        combined = array("h")
+        for gain, (_, samples) in zip(gains, self.terrain_parts):
+            combined.extend(int(sample * gain) for sample in samples)
+        if combined:
+            self.v["TERRAIN"] = pygame.mixer.Sound(buffer=combined.tobytes())
+        self.terrain_gains = gains
 
-            self.beep_channel.play(
-                self.beeps[event],
+    def load(self, table, key, path):
+
+        try:
+            table[key] = load_clip("Tone", key, lambda: pygame.mixer.Sound(str(path)))
+
+        except (OSError, pygame.error) as exc:
+
+            print("[MISSING OR UNREADABLE]", path, exc)
+
+    # ==========================================
+    # VOICE ANNOUNCEMENTS
+    # ==========================================
+
+    def speak(self, key, loop=False):
+
+        if key == "TERRAIN":
+            self.prepare_terrain()
+
+        if key in self.v:
+
+            print("[BETTY]", key)
+
+            self.voice.play(
+                self.v[key],
                 loops=-1 if loop else 0
             )
+            gain = 1 if key == "TERRAIN" else self.volumes["voice"]
+            self.voice.set_volume(self.volumes["master"] * gain)
 
-            print(f"[WARNING] {event}")
+    # ==========================================
+    # INDEPENDENT RADAR WARNING
+    # ==========================================
 
-        else:
+    def radar_warning(self, active):
 
-            print(f"[ERROR] Unknown beep: {event}")
+        active = bool(active)
 
-    # ======================================
-    # OBSTACLE WARNING SEQUENCE
-    # ======================================
+        if active:
 
-    def obstacle_sequence(self):
-
-        while not self.obstacle_stop.is_set():
-
-            # First voice callout
-
-            self.play_voice("OBSTACLE")
-
-            while self.voice_channel.get_busy():
-
-                if self.obstacle_stop.wait(0.02):
-                    return
-
-            if self.obstacle_stop.is_set():
+            if "LOCK" not in self.b:
                 return
 
-            # Play the complete WOOP WOOP sound
+            if not self.radar_active or not self.radar.get_busy():
 
-            self.play_beep("OBSTACLE")
+                self.radar.play(
+                    self.b["LOCK"],
+                    loops=-1
+                )
+                self.radar.set_volume(self.volumes["master"] * self.volumes["radar"])
 
-            while self.beep_channel.get_busy():
+                self.radar_active = True
 
-                if self.obstacle_stop.wait(0.02):
-                    return
+                print("[RWR] Enemy radar lock detected.")
 
-            if self.obstacle_stop.is_set():
-                return
+        elif self.radar_active:
 
-            # Repeat from the voice callout
+            self.radar.stop()
+            self.radar_active = False
 
-    # ======================================
-    # START OBSTACLE WARNING
-    # ======================================
+            print("[RWR] Enemy radar lock cleared.")
 
-    def start_obstacle(self):
+    # ==========================================
+    # MAIN WARNING SYSTEM
+    # ==========================================
 
-        if (
-            "OBSTACLE" not in self.voices
-            or "OBSTACLE" not in self.beeps
-        ):
-            print("[ERROR] Obstacle audio missing.")
+    def warning(self, state, announce=True):
+
+        # Compatibility with older audio tests.
+        # Radar lock no longer modifies the main warning state.
+        if state == "LOCK":
+
+            self.radar_warning(True)
             return
 
-        self.stop_all()
+        if self.state == state:
+            return
 
-        self.obstacle_stop.clear()
+        print("[WARNING]", state or "CLEAR")
 
-        self.obstacle_thread = threading.Thread(
-            target=self.obstacle_sequence,
-            daemon=True
+        critical = (
+            "PULL",
+            "RED",
+            "MISSILE",
+            "SINK"
         )
 
-        self.obstacle_thread.start()
+        if self.state in critical or state in critical:
+            self.voice.stop()
 
-        print("[SCSAM] Obstacle warning active.")
+        # Only stop the main warning tone.
+        # Independent radar audio remains untouched.
+        self.tone.stop()
 
-    # ======================================
-    # STOP OBSTACLE WARNING
-    # ======================================
+        self.state = state
 
-    def stop_obstacle(self):
+        if state in self.b and state != "PULL":
 
-        self.obstacle_stop.set()
+            self.tone.play(
+                self.b[state],
+                loops=-1
+            )
+            self.tone.set_volume(self.volumes["master"] * self.volumes["warning"])
 
-        if self.obstacle_thread is not None:
+        if state == "PULL":
 
-            self.obstacle_thread.join()
+            self.speak("TERRAIN", True)
 
-            self.obstacle_thread = None
+        elif announce and state in ("RED", "MISSILE", "SINK"):
 
-            self.voice_channel.stop()
-            self.beep_channel.stop()
+            self.speak(
+                state,
+                state == "RED"
+            )
 
-    # ======================================
-    # AUDIO CONTROLS
-    # ======================================
-
-    def stop_beep(self):
-
-        self.beep_channel.stop()
-
-    def stop_voice(self):
-
-        self.voice_channel.stop()
+    # ==========================================
+    # STOP ALL AUDIO
+    # ==========================================
 
     def stop_all(self):
 
-        self.stop_obstacle()
+        self.state = None
+        self.radar_active = False
 
-        self.voice_channel.stop()
-        self.beep_channel.stop()
+        self.voice.stop()
+        self.tone.stop()
+        self.radar.stop()
+
+    # ==========================================
+    # SHUTDOWN
+    # ==========================================
 
     def shutdown(self):
 
         self.stop_all()
-
         pygame.mixer.quit()
 
 
-# ==========================================
-# MANUAL AUDIO TEST
-# ==========================================
+# ==============================================
+# OFFLINE AUDIO TEST
+# ==============================================
 
 if __name__ == "__main__":
 
-    audio = AudioEngine()
-
-    print("\n===== SCSAM AUDIO TEST V0.3 =====")
+    from settings import load_settings
+    audio = AudioEngine(load_settings()[0]["voice_pack"])
 
     try:
 
         while True:
 
-            print("\n1 - Incoming missile")
-            print("2 - Enemy lock")
-            print("3 - Hull critical")
-            print("4 - Bingo fuel")
-            print("5 - Terrain / collision")
-            print("6 - Test all voices")
-            print("7 - Test all warning sounds")
-            print("8 - Silence all audio")
-            print("9 - Missile lock acquired")
-            print("0 - Exit")
+            print()
+            print("=" * 50)
+            print("SCSAM v0.12.0 AUDIO TEST")
+            print("=" * 50)
 
-            choice = input("\nSelect: ").strip()
+            print("1  - WOOP + PULL UP")
+            print("2  - Sink rate")
+            print("3  - Parking simulation")
+            print("4  - Incoming missile")
+            print("5  - Altitude numbers")
+            print("6  - Resource warnings")
+            print("7  - Enemy radar lock")
+            print("8  - Target lock tone")
+            print("9  - Radar + terrain overlap")
+            print("10 - Combat simulation")
+            print("0  - Exit")
 
-            # Incoming missile
+            choice = input("Select: ").strip()
 
-            if choice == "1":
+            audio.stop_all()
 
-                audio.stop_all()
+            if choice == "0":
+                break
 
-                audio.play_beep(
-                    "INCOMING_MISSILE",
-                    loop=True
+            elif choice in ("5", "6"):
+
+                keys = (
+                    [str(n) for n in LEVELS]
+                    if choice == "5"
+                    else [
+                        "FUEL",
+                        "FLARES",
+                        "EMPTY_FLARES",
+                        "NOISE",
+                        "EMPTY_NOISE"
+                    ]
                 )
 
-                audio.play_voice("MISSILE")
+                for key in keys:
 
-            # Enemy lock
+                    audio.speak(key)
 
-            elif choice == "2":
+                    while audio.voice.get_busy():
+                        time.sleep(0.03)
 
-                audio.stop_all()
-
-                audio.play_beep(
-                    "ENEMY_LOCK",
-                    loop=True
-                )
-
-                audio.play_voice("ENEMY_LOCK")
-
-            # Hull critical
-
-            elif choice == "3":
-
-                audio.stop_all()
-
-                audio.play_voice("HULL_CRITICAL")
-
-            # Bingo fuel
-
-            elif choice == "4":
-
-                audio.stop_all()
-
-                audio.play_voice("BINGO_FUEL")
-
-            # Terrain / collision warning
-
-            elif choice == "5":
-
-                audio.start_obstacle()
-
-            # Test all voices
-
-            elif choice == "6":
-
-                audio.stop_all()
-
-                for event in audio.voices:
-
-                    audio.play_voice(event)
-
-                    while audio.voice_channel.get_busy():
-
-                        pygame.time.wait(50)
-
-                    pygame.time.wait(500)
-
-            # Test all warning sounds
+                    time.sleep(0.15)
 
             elif choice == "7":
 
-                audio.stop_all()
-
-                for event in audio.beeps:
-
-                    audio.play_beep(event)
-
-                    while audio.beep_channel.get_busy():
-
-                        pygame.time.wait(50)
-
-                    pygame.time.wait(500)
-
-            # Silence all audio
-
-            elif choice == "8":
-
-                audio.stop_all()
-
-                print("[SCSAM] Audio silenced.")
-
-            # Missile lock acquired
+                audio.radar_warning(True)
+                time.sleep(5)
 
             elif choice == "9":
 
-                audio.stop_all()
+                print("[TEST] Terrain warning active.")
 
-                audio.play_beep("MISSILE_LOCK")
-                audio.play_voice("LOCK")
+                audio.warning("PULL")
+                time.sleep(3)
 
-            # Exit
+                print("[TEST] Enemy radar lock detected.")
 
-            elif choice == "0":
+                audio.radar_warning(True)
+                time.sleep(5)
 
-                break
+                print("[TEST] Radar lock cleared.")
+
+                audio.radar_warning(False)
+                time.sleep(3)
+
+            elif choice == "10":
+
+                print("[TEST] Approaching terrain.")
+
+                audio.warning("YELLOW")
+                time.sleep(2)
+
+                print("[TEST] Enemy radar lock.")
+
+                audio.radar_warning(True)
+                time.sleep(2)
+
+                print("[TEST] Obstacle detected.")
+
+                audio.warning("RED")
+                time.sleep(3)
+
+                print("[TEST] PULL UP!")
+
+                audio.warning("PULL")
+                time.sleep(3)
+
+                print("[TEST] MISSILE INCOMING!")
+
+                audio.radar_warning(False)
+                audio.warning("MISSILE")
+                time.sleep(5)
+
+                print("[TEST] Missile threat cleared.")
+
+                audio.warning("PULL")
+                time.sleep(3)
+
+                print("[TEST] Terrain cleared.")
+
+                audio.warning(None)
 
             else:
 
-                print("[SCSAM] Invalid selection.")
+                sequences = {
+                    "1": [("PULL", 8)],
+                    "2": [("SINK", 4)],
+                    "3": [
+                        ("YELLOW", 2),
+                        ("RED", 5),
+                        ("YELLOW", 2)
+                    ],
+                    "4": [("MISSILE", 7)],
+                    "8": [("TARGET", 2)]
+                }
+
+                for state, seconds in sequences.get(choice, []):
+
+                    audio.warning(state)
+                    time.sleep(seconds)
+
+            audio.stop_all()
 
     except KeyboardInterrupt:
 
@@ -405,5 +423,4 @@ if __name__ == "__main__":
     finally:
 
         audio.shutdown()
-
         print("[SCSAM] Audio engine offline.")

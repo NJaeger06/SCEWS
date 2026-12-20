@@ -1,30 +1,5 @@
+# Legacy telemetry schema
 
-# Star Citizen Telemetry Schema
+**Using SCSAM v0.12.0 with Star Citizen Alpha 5.0?** Follow the [current setup guide](../README.md#connect-to-your-ship). This version includes its [SDK definitions and compiled descriptor](../SDK/). You can skip the earlier schema download and extraction instructions.
 
-SCSAM requires a compatible Protobuf descriptor to decode Star Citizen's gRPC telemetry stream.
-
-## Installation
-
-Open PowerShell in the SCSAM project directory and execute:
-
-    New-Item -ItemType Directory -Force Schema
-
-    Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Sokren/sc-telemetry-deck/main/schema/sc_extrait.desc" -OutFile "Schema/sc_extrait.desc"
-
-## Credits
-
-Special thanks to Sokren and the SC Telemetry Deck project for making their telemetry research available to the community.
-
-Upstream repository:
-https://github.com/Sokren/sc-telemetry-deck
-
-## Compatibility
-
-Star Citizen telemetry may change between game updates.
-
-The downloaded schema must be compatible with the installed game version.
-
-## Licensing
-
-The telemetry descriptor is an external dependency and is not covered by SCSAM's MIT licence.
-Consult the upstream project for applicable licensing conditions.
+Earlier versions used schema files from [Sokren’s SC Telemetry Deck](https://github.com/Sokren/sc-telemetry-deck). Thanks to Sokren for the telemetry research and permission to reuse those files. See the [upstream licence](../LICENSES/MPL-2.0.txt) and [third-party notices](../THIRD_PARTY_NOTICES.md).

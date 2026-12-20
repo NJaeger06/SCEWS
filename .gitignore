@@ -233,3 +233,14 @@ __marimo__/
 # SCSAM local user settings
 /user_sounds/
 /user_settings.json
+
+# SCSAM v0.12.0 preferences, imported audio and local sessions
+/settings.json
+/settings.tmp
+/CustomSounds/
+/VoicePacks/
+/Logs/
+/agreement_version.txt
+
+# Track the maintained Windows build recipe
+!/SCSAM.spec

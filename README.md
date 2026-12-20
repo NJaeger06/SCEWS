@@ -1,182 +1,86 @@
 # SCSAM — Star Citizen Sound Assist Module
 
-**Fly by instinct. Listen to your ship.**
+*Fly by instinct. Listen to your ship.*
 
-![Status](https://img.shields.io/badge/Status-Alpha-orange)
-![Version](https://img.shields.io/badge/Version-0.5.1-blue)
-![Platform](https://img.shields.io/badge/Platform-Windows-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+**v0.12.0 · Windows x64 · Star Citizen Alpha 5.0.0**
 
-## About
+SCSAM turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCSAM runs alongside the game and leaves flight controls to you.
 
-SCSAM is a free, open-source cockpit audio assistance application for Star Citizen, inspired by military aviation warning systems and the iconic "Bitching Betty".
+[Setup and troubleshooting](README.txt) · [Voice pack filenames](VOICE-PACKS.txt) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/NJaeger06/SCSAM/issues)
 
-SCSAM monitors ship conditions through the local gRPC telemetry interface and generates audible flight and combat warnings.
+> **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCSAM is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
-The application is designed to operate externally without modifying game files, reading game memory or automating gameplay.
+## Start from source
 
-## Current Features
+This repository includes the Python source, both voice packs, warning tones and the telemetry definitions for Alpha 5.0.0. Use **Code → Download ZIP**, extract the archive, then open PowerShell in the folder containing `main.py`. Install Python 3.12 (64-bit) with Tk first.
 
-- Live telemetry monitoring
-- Automatic ship detection
-- Two-stage proximity warnings
-- Hostile radar lock warnings
-- Incoming missile warnings
-- Custom voice announcements
-- Warning prioritisation
-- Automatic telemetry reconnection
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
 
-## Project Status
+### Connect to your ship
 
-Version 0.5.1 — Early Alpha
+1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking**. Set **Local Services Access** to **Local Only** and **Game Telemetry** to **Yes**. Leave **Game Telemetry Actions** off.
+2. In SCSAM, select **Telemetry → Auto Connect** to read the running game's telemetry passphrase from its local profile. For a manual session, enter the **Game Telemetry Passphrase** instead. Never enter your RSI password.
+3. Take the pilot seat. The status should change from **Standby** to **Monitoring**. If it keeps waiting, follow the [connection checks](README.txt).
 
-Development and testing are ongoing.
+Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment variable and legacy schema download.
 
-False warnings, bugs and compatibility issues may occur.
+## What you hear
 
-## Requirements
+| Event | SCSAM response |
+| --- | --- |
+| Incoming missile | Repeating warning tone and one spoken alert per continuous threat |
+| Hostile radar lock | Independent radar tone |
+| Shield damage | Spoken alerts at 30% (low), 15% (critical) and 0% (down) |
+| Close obstacle | Proximity beeps, then faster beeps and a repeating obstacle callout |
+| Rapid descent | Sink Rate and a higher-priority Pull Up warning when estimated time to impact is short |
+| Altitude | 13 descending callouts from 2,500 to 5 |
+| Low hydrogen | Bingo Fuel at 20% with engines on and a valid positive reading |
+| Countermeasures | Separate low and empty warnings for flares and noise decoys |
 
-- Windows
-- Star Citizen
-- Python
-- pygame-ce
-- grpcio
-- protobuf
-- Compatible telemetry schema
-- Compatible audio assets
+**Landing gear deployed** silences proximity beeps, Obstacle and Pull Up, including the woop. Sink Rate and altitude calls remain available while airborne. Retraction restores warnings for current hazards.
 
-## Enable Telemetry
+**Shield recovery** stays quiet. The alert logic checks power, generators and emitters. The three damage thresholds and quiet regeneration were confirmed in a live flight test.
 
-Open PowerShell and enter:
+**Limits** include reliance on the game's warning indicators. Pull Up estimates time to impact using radar altitude and descent speed. It cannot see terrain ahead. SCSAM does not confirm your own missile seeker lock.
 
-    setx GRPC_CLIENT_SERVER_ENABLED true
+## Make the cockpit yours
 
-Restart the RSI Launcher and Star Citizen.
+- Open **Voice Packs & Custom Sounds** to switch voices or choose **Import folder**. A pack can replace any of 12 spoken warnings. For example, put `MissileFlareFlare.wav` and `PullUp.mp3` directly inside a folder named `Deutsch`.
+- A custom clip takes priority over the selected pack. Missing pack lines use Vesper. **Clear override** restores the selected pack's sound. Your selection and replacements survive restarts.
+- Packs leave altitude calls and tones alone. You can still replace them individually. See the [complete naming and format guide](VOICE-PACKS.txt).
+- Use **Master ACK** or bind a keyboard key or controller button to acknowledge active warnings. Adjust voice, warning and radar volume independently. Master starts at 60% and each channel at 30%.
+- Sink Rate, altitude callouts and low fuel start disabled. Choose **Exit SCSAM** in the system tray to quit fully.
 
-Local telemetry endpoint:
+## Local data and support
 
-    127.0.0.1:2942
+SCSAM reads the local gRPC stream at `127.0.0.1:2942`. It sends no gameplay actions, reads no game memory and makes no changes to game files. Auto Connect remembers your preference. The telemetry passphrase stays in memory for the session. **Disconnect** clears it and disables Auto Connect.
 
-## Running SCSAM
+Source runs keep settings and custom audio beside the scripts. Diagnostic logs stay in `%LOCALAPPDATA%\SCSAM\Logs`. See [storage, retention and removal](README.txt). For support or privacy questions, contact [NJaeger06 through Issues](https://github.com/NJaeger06/SCSAM/issues). Include the game version, ship, expected alert and what you heard. Keep passphrases, personal details and unreviewed logs out of public reports.
 
-With the required dependencies, schemas and assets installed:
+## Test and build
 
-    python main.py
+From the same PowerShell window, run the offline checks before building. The SDK test uses dummy audio and a temporary local server. You can run `audio_engine.py` separately to listen to the sounds.
 
-## Development Roadmap
+```powershell
+.\.venv\Scripts\python.exe selftest.py
+.\.venv\Scripts\python.exe sdk_test.py
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm SCSAM.spec
+```
 
-### Flight Assistance
+The build produces `dist\SCSAM.exe` and a portable directory under `dist\SCSAM-v0.12.0`. Keep the portable executable and its `_internal` folder together.
 
-- [ ] Ground Proximity Warning System (GPWS)
-- [ ] Altitude callouts
-- [ ] Sink rate warnings
-- [ ] Pull-up warnings
-- [ ] Landing assistance
+## Credits and licences
 
-### Combat Assistance
+Jaeger develops SCSAM with community feedback and AI-assisted programming. The project is free, with no paid features. Ship compatibility reports, documentation fixes and original audio contributions are welcome. Include the source and usage terms for any contributed audio.
 
-- [ ] Advanced radar warning receiver
-- [ ] Hull damage warnings
-- [ ] Shield warnings
-- [ ] Component failure warnings
-- [ ] Thruster warnings
+Thanks to **Sokren** for [SC Telemetry Deck](https://github.com/Sokren/sc-telemetry-deck) and the schema work used by earlier SCSAM builds. This version uses [CIG's official Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4).
 
-### Resource Management
+[MIT licence for original code](LICENSE) · [SDK licence](SDK/LICENSE) · [SDK notice](SDK/NOTICE) · [Third-party notices and audio](THIRD_PARTY_NOTICES.md)
 
-- [ ] Bingo fuel
-- [ ] Bingo countermeasures
-- [ ] Countermeasure depletion warnings
-- [ ] Ammunition monitoring
-
-### Customisation and Accessibility
-
-- [ ] Custom voice packs
-- [ ] User-defined MP3 and WAV alerts
-- [ ] Restore default sounds
-- [ ] Adjustable warning volumes
-- [ ] Individual warning toggles
-- [ ] Configurable master acknowledgement keybind
-- [ ] Graphical user interface
-- [ ] Standalone Windows executable
-
-## Contributing
-
-Community contributions are welcome.
-
-- Software development
-- Telemetry research
-- Bug reporting
-- Ship compatibility testing
-- Documentation
-- Original audio production
-- Feature suggestions
-
-## Development Philosophy
-
-Developed by players, for players.
-
-AI-assisted programming is openly acknowledged as part of the development process.
-
-SCSAM is intended to remain free and community-driven.
-
-No subscriptions. No paywalls. No paid features.
-
-## Acknowledgements
-
-Special thanks to Sokren, developer of SC Telemetry Deck, for his telemetry research and permission to reuse his project's schema files.
-
-Upstream repository:
-https://github.com/Sokren/sc-telemetry-deck
-
-Upstream licence: Mozilla Public License 2.0 (MPL-2.0).
-
-The upstream developer has permitted reuse of:
-
-- schema/sc_extrait.desc
-- schema/sc_extrait.proto
-
-Alternatively, these schemas may be extracted locally using the upstream extraction tool:
-
-- tools/sc_extract_proto.py
-
-The underlying telemetry schema content originates from Star Citizen and remains the intellectual property of Cloud Imperium Games.
-
-## Licence
-
-Independently developed SCSAM source code is licensed under the MIT License.
-
-Third-party files remain subject to their respective licences and copyright notices.
-
-- [MIT License](LICENSE)
-- [Upstream MPL-2.0 Licence](LICENSES/MPL-2.0.txt)
-- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
-
-Audio assets are subject to separate licensing conditions.
-
-## Telemetry and Distribution Status
-
-Clarification from Cloud Imperium Games regarding telemetry usage and redistribution of extracted schema files is pending.
-
-Permission from the upstream developer does not constitute authorization from Cloud Imperium Games.
-
-Pending clarification, SCSAM intends to withhold public distribution of extracted telemetry schemas and executable packages containing them.
-
-## Disclaimer
-
-SCSAM is an independent, unofficial, non-commercial community project.
-
-SCSAM is not affiliated with, sponsored by or endorsed by Cloud Imperium Games or Roberts Space Industries.
-
-Star Citizen and associated intellectual property belong to their respective rights holders.
-
-Official website:
-https://robertsspaceindustries.com/
-
-Official Fankit and Fandom FAQ:
-https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ
-
----
-
-**No mission too far. No task too small.**
-
-— Jaeger, SCSAM Project
+*No mission too far. No task too small.*  
+— Jaeger

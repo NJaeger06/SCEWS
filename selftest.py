@@ -1,0 +1,221 @@
+"""Offline regression checks for settings, global binding and telemetry episodes."""
+from pathlib import Path
+from queue import SimpleQueue
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as NS
+from unittest.mock import Mock
+
+import main
+from audio_engine import ASSETS, TONES, VOICES, AudioEngine
+from hotkey import GlobalHotkey
+from settings import load_settings, save_settings
+
+
+def check_settings():
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "settings.json"
+        settings, error = load_settings(path)
+        assert not error
+        assert settings["auto_telemetry"] is False
+        settings["auto_telemetry"] = True
+        assert settings["keybind"]["label"] == "8"
+        settings["keybind"] = dict(scan_code=65, keypad=False, label="f7")
+        settings["warnings"]["LOCK"] = False
+        assert {k for k, v in settings["warnings"].items() if not v} == {"LOCK", "SINK", "ALTITUDE", "FUEL"}
+        assert settings["volumes"] == dict(master=.6, voice=.3, warning=.3, radar=.3)
+        settings["warnings"].update(SINK=True, ALTITUDE=True, FUEL=True)
+        settings["enabled"] = False
+        settings["volumes"].update(master=.87, voice=0, warning=.7, radar=1)
+        save_settings(settings, path)
+        assert load_settings(path) == (settings, "")
+        path.write_text('{"warnings": {"LOCK": false}, "volumes": {"voice": "bad"}}')
+        partial, error = load_settings(path)
+        assert not error and not partial["warnings"]["LOCK"] and partial["volumes"]["voice"] == .3
+        path.write_text("{")
+        assert load_settings(path)[1]
+
+
+def check_hotkey():
+    keyboard, events = Mock(), SimpleQueue()
+    settings, _ = load_settings(Path("unused-selftest-settings.json"))
+    hook = GlobalHotkey(keyboard, settings["keybind"], events)
+    keyboard.hook.assert_called_once_with(hook.handle, suppress=False)
+
+    def key(scan, name, keypad=False, event_type="down"):
+        hook.handle(NS(scan_code=scan, name=name, is_keypad=keypad, event_type=event_type))
+
+    key(72, "8", True)
+    assert events.empty()
+    key(9, "8")
+    key(9, "8")
+    assert events.get_nowait() == ("ack", None) and events.empty()
+    key(9, "8", event_type="up")
+    key(9, "8")
+    assert events.get_nowait() == ("ack", None)
+    hook.capture(True)
+    key(1, "esc")
+    assert events.get_nowait() == ("cancel", None)
+    hook.capture(True)
+    key(65, "f7")
+    assert events.get_nowait() == ("binding", dict(scan_code=65, keypad=False, label="f7"))
+    key(65, "f7")
+    assert events.empty()
+    key(65, "f7", event_type="up")
+    key(65, "f7")
+    assert events.get_nowait() == ("ack", None)
+    hook.close()
+    keyboard.unhook.assert_called_once_with(keyboard.hook.return_value)
+
+
+class Channel:
+    def __init__(self):
+        self.sound = None
+        self.gain = None
+
+    def stop(self):
+        self.sound = None
+
+    def get_busy(self):
+        return self.sound is not None
+
+    def play(self, sound, loops=0):
+        self.sound = sound
+
+    def set_volume(self, gain):
+        self.gain = gain
+
+
+def check_telemetry():
+    audio = AudioEngine.__new__(AudioEngine)
+    audio.v = {key: key for key in (*VOICES, "TERRAIN")}
+    audio.b = {key: key for key in TONES}
+    audio.voice, audio.tone, audio.radar = Channel(), Channel(), Channel()
+    audio.terrain_parts, audio.terrain_gains = (), ()
+    settings, _ = load_settings(Path("unused-selftest-settings.json"))
+    settings["warnings"]["ALTITUDE"] = True
+    processor = main.TelemetryProcessor(audio, settings)
+    instruments = NS(radar_altitude=550, vertical_speed_indicator=-5, hydrogen_fuel=.9)
+    annunciators = NS(prox=1, misl=1)
+    flight = NS(instruments=instruments, state=NS(is_landed=False))
+    ship = NS(name="Test", class_name="Simulator", annunciators=annunciators, flight=flight)
+    flares = NS(type=1, amount=96)
+    telem = NS(vehicle=NS(state=ship), weapons=NS(countermeasures=[flares]))
+    main.read = lambda obj, key: getattr(obj, key, None)
+    clock = 100.
+    main.time = NS(monotonic=lambda: clock)
+
+    def step(dt=.1):
+        nonlocal clock
+        clock += dt
+        processor.process(telem)
+
+    settings["warnings"]["FUEL"] = True
+    processor.apply_settings(settings)
+    def fuel(power, amount):
+        ship.power = NS(engines=power) if power is not None else None
+        instruments.hydrogen_fuel = amount
+        step()
+    for power, amount in [(False, 0), (False, .08), (None, .12), (True, None),
+                          (True, float("nan")), (True, -1), (True, 1.1), (True, 0)]:
+        for _ in range(8):
+            fuel(power, amount)
+            assert "FUEL" not in processor.pending and not audio.voice.sound
+    fuel(True, .12)
+    fuel(False, 0)
+    assert not audio.voice.sound
+    for _ in range(8):
+        fuel(True, .20)
+    assert audio.voice.sound == "FUEL"
+    fuel(False, .12)
+    assert not audio.voice.sound
+    audio.voice.sound = "OTHER"
+    for _ in range(8):
+        fuel(True, .15)
+    assert processor.pending.get("FUEL") == "FUEL"
+    fuel(False, 0)
+    assert audio.voice.sound == "OTHER" and "FUEL" not in processor.pending
+    audio.voice.stop()
+    for _ in range(8):
+        fuel(True, .12)
+    assert audio.voice.sound == "FUEL"
+    audio.voice.stop()
+    for _ in range(8):
+        fuel(True, .21)
+        fuel(True, .19)
+        assert not audio.voice.sound
+    fuel(True, .22)
+    for _ in range(8):
+        fuel(True, .18)
+    assert audio.voice.sound == "FUEL"
+    fuel(True, .9)
+    assert not audio.voice.sound
+    step()
+    instruments.radar_altitude = 395
+    step()
+    assert audio.voice.sound == "400"
+    annunciators.prox, annunciators.misl = 3, 6
+    step()
+    assert audio.tone.sound == "YELLOW" and audio.radar.sound == "LOCK"
+    processor.acknowledge()
+    assert not audio.voice.sound and not audio.tone.sound and not audio.radar.sound
+    step()
+    assert not audio.tone.sound and not audio.radar.sound
+    annunciators.prox = 5
+    step()
+    assert audio.tone.sound == "RED" and audio.voice.sound == "RED"
+    instruments.radar_altitude, instruments.vertical_speed_indicator = 180, -55
+    step()
+    assert audio.voice.sound == "TERRAIN"
+    annunciators.misl = 5
+    step()
+    assert audio.tone.sound == "MISSILE" and audio.voice.sound == "MISSILE"
+    processor.acknowledge()
+    step()
+    assert not audio.tone.sound and not audio.voice.sound
+    annunciators.misl = 1
+    step()
+    annunciators.misl = 5
+    step()
+    assert audio.tone.sound == "MISSILE" and audio.voice.sound == "MISSILE"
+    settings["warnings"]["MISSILE"] = False
+    processor.apply_settings(settings)
+    assert not audio.tone.sound and not audio.voice.sound
+    annunciators.misl, annunciators.prox = 6, 1
+    instruments.vertical_speed_indicator = -5
+    step()
+    assert audio.radar.sound == "LOCK"
+    step(.6)
+    step(.6)
+    flares.amount = 10
+    step()
+    assert audio.voice.sound == "FLARES"
+    processor.acknowledge()
+    step()
+    assert not audio.voice.sound
+    flares.amount = 0
+    step()
+    assert audio.voice.sound == "EMPTY_FLARES"
+    settings["volumes"].update(master=.5, voice=.6, warning=.4, radar=.2)
+    processor.apply_settings(settings)
+    assert (audio.voice.gain, audio.tone.gain, audio.radar.gain) == (.3, .2, .1)
+    settings["enabled"] = False
+    processor.apply_settings(settings)
+    step()
+    assert not audio.voice.sound and not audio.tone.sound and not audio.radar.sound
+    settings["enabled"] = True
+    processor.apply_settings(settings)
+    step()
+    assert audio.radar.sound == "LOCK"
+
+
+if __name__ == "__main__":
+    for key, name in VOICES.items():
+        path = ASSETS / "Voices" / name
+        assert path.is_file() or (key == "MISSILE" and path.with_name("Missile.wav").is_file()), path
+    for name in TONES.values():
+        path = ASSETS / "warning Beeps" / f"SCSAM_{name}.wav"
+        assert path.is_file(), path
+    check_settings()
+    check_hotkey()
+    check_telemetry()
+    print("Settings, binding and warning episode checks passed.")
