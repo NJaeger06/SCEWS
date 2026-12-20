@@ -1,63 +1,25 @@
-# Third-Party Notices
+# Third-party notices
+
+## Star Citizen SDK
+
+SCSAM v0.12.0 uses telemetry definitions from [Cloud Imperium Games' Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4) for Alpha 5.0.0. Copyright Cloud Imperium Games.
+
+The [SDK directory](SDK/) contains the original [licence](SDK/LICENSE), [notice](SDK/NOTICE), [version information](SDK/SDK_VERSION.md), [schema notes](SDK/SCHEMAS.md) and unmodified protobuf definitions. SCSAM compiles those definitions into `SDK/telemetry.desc` and implements its own read-only Python client. The SDK viewer and game artwork are excluded.
+
+The Star Citizen Developer Terms and Licence apply to the SDK materials. Keep the licence and notices with copies. SCSAM is an unofficial, free, non-commercial project. Neither RSI nor Cloud Imperium Games endorses or supports it.
 
 ## SC Telemetry Deck
 
-Author: Sokren
+Earlier builds used schema resources from [Sokren's SC Telemetry Deck](https://github.com/Sokren/sc-telemetry-deck). Thank you to Sokren for the telemetry research and permission to reuse `schema/sc_extrait.desc` and `schema/sc_extrait.proto`. The upstream project also provided `tools/sc_extract_proto.py`.
 
-Repository:
-https://github.com/Sokren/sc-telemetry-deck
+The upstream files are subject to [MPL-2.0](LICENSES/MPL-2.0.txt). The underlying game schema belongs to Cloud Imperium Games. Keep applicable upstream notices with those files. The current SDK integration does not require the extracted schema.
 
-Licence: Mozilla Public License 2.0 (MPL-2.0)
+## Audio and software dependencies
 
-The upstream developer has explicitly permitted the reuse of the following files:
+Bundled recordings, tones and user-supplied audio have separate terms. The MIT licence for original source code does not grant rights to audio assets. Only contribute or share recordings you have permission to distribute.
 
-- schema/sc_extrait.desc
-- schema/sc_extrait.proto
+SCSAM uses pygame-ce, grpcio, protobuf, keyboard, pystray and Pillow. PyInstaller is used for Windows packaging. Each dependency retains its own licence.
 
-Alternatively, the schemas may be extracted locally using the upstream extraction tool:
+## Original SCSAM code
 
-- tools/sc_extract_proto.py
-
-The MPL-2.0 licence covers the upstream project's files. The underlying telemetry schema content was extracted from Star Citizen, and its intellectual property rights remain with Cloud Imperium Games (CIG).
-
-SCSAM acknowledges this distinction and does not claim ownership of the underlying telemetry schema.
-
-All applicable upstream licence and copyright notices must be preserved.
-
-A copy of the upstream licence is provided in:
-[LICENSES/MPL-2.0.txt](LICENSES/MPL-2.0.txt)
-
-## Cloud Imperium Games
-
-SCSAM is an independent, unofficial and non-commercial community project.
-
-Permission from the upstream developer does not constitute authorization from CIG.
-
-Clarification regarding telemetry usage and schema redistribution is pending.
-
-Official Fankit and Fandom FAQ:
-https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ
-
-## Audio Assets
-
-Audio assets and voice recordings are subject to their respective licensing conditions.
-
-The MIT licence covering original SCSAM source code does not automatically extend to audio assets.
-
-## Software Dependencies
-
-- pygame-ce
-- grpcio
-- protobuf
-
-Third-party dependencies remain subject to their respective licences.
-
-## Original SCSAM Source Code
-
-Independently developed SCSAM source code remains licensed under the MIT License.
-
-SCSAM is not affiliated with, sponsored by or endorsed by Cloud Imperium Games.
-
----
-
-Special thanks to Sokren for his telemetry research, contribution to the Star Citizen community and permission to reuse his project's files.
+Independently developed SCSAM source code is covered by the [MIT licence](LICENSE). Star Citizen and related intellectual property belong to their respective owners.
