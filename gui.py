@@ -10,7 +10,8 @@ import pygame
 
 from hotkey import GlobalHotkey
 from joystick_input import JoystickInput
-from settings import WARNINGS, load_settings, save_settings
+from settings import WARNINGS, load_settings, save_settings, routes
+from binding_editor import BindingEditor
 
 
 def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
@@ -72,12 +73,13 @@ def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
     entry.bind("<Return>", submit)
     win.grab_set()
     entry.focus_set()
+    return win
 
 
 def run_panel(monitor):
     root = tk.Tk()
     style = apply_theme(root)
-    root.title("SCSAM v0.12.0 | TACTICAL GREEN")
+    root.title("SCSAM v0.12.1 | TACTICAL GREEN")
     icon = ICON
     root.resizable(False, False)
     settings, load_error = load_settings()
@@ -90,7 +92,7 @@ def run_panel(monitor):
 
     panel = ttk.Frame(root, padding=18)
     panel.grid(sticky="nsew")
-    ttk.Label(panel, text="SCSAM  v0.12.0", style="Title.TLabel").grid(sticky="w")
+    ttk.Label(panel, text="SCSAM  v0.12.1", style="Title.TLabel").grid(sticky="w")
     ttk.Label(panel, text="STAR CITIZEN SOUND ASSIST MODULE", style="Subtitle.TLabel").grid(sticky="w", pady=(0, 10))
 
     def persist():
@@ -113,15 +115,20 @@ def run_panel(monitor):
     system = ttk.Frame(panel)
     system.grid(sticky="ew")
     def configure_telemetry():
-        # Never let a pending key rebinding capture passphrase input.
+        # Ignore keyboard shortcuts while typing the game passphrase.
         if hook is not None:
-            hook.capture(False)
-            binding_status.set(settings["keybind"]["label"])
+            hook.configure({})
+
         def remember(automatic):
             settings["auto_telemetry"] = automatic
             persist()
 
-        telemetry_dialog(root, commands, settings["auto_telemetry"], remember)
+        try:
+            dialog = telemetry_dialog(root, commands, settings["auto_telemetry"], remember)
+            root.wait_window(dialog)
+        finally:
+            if hook is not None:
+                hook.configure(routes(settings, "keybind"))
 
     ttk.Button(system, text="TELEMETRY", command=configure_telemetry).pack(side="right")
     ttk.Checkbutton(system, text="MASTER SYSTEM ENABLED", variable=enabled,
@@ -151,61 +158,42 @@ def run_panel(monitor):
     ack = ttk.LabelFrame(panel, text=" ACKNOWLEDGE WARNINGS ", padding=9)
     ack.grid(sticky="ew")
     ttk.Button(ack, text="MASTER ACK", style="Ack.TButton", command=lambda: commands.put(("ack", None))).grid(row=0, column=0)
-    binding_status = tk.StringVar(value=settings["keybind"]["label"])
-    ttk.Label(ack, textvariable=binding_status, wraplength=235).grid(row=1, column=0, columnspan=2, sticky="w", pady=(5, 0))
-
-    def rebind():
-        if controller is not None:
-            controller.capturing = False
-            controller_status.set(controller.describe())
-        hook.capture(True)
-        binding_status.set("Press a key to bind. Esc cancels.")
-
-    bind_button = ttk.Button(ack, text="CHANGE KEY", command=rebind)
-    bind_button.grid(row=0, column=1, padx=(10, 0))
+    binding_status = tk.StringVar()
+    controller_status = tk.StringVar()
+    editor = None
     try:
         import keyboard
-        hook = GlobalHotkey(keyboard, settings["keybind"], keys)
+        hook = GlobalHotkey(keyboard, routes(settings, "keybind"), keys)
     except Exception as error:
-        bind_button.state(["disabled"])
         binding_status.set(f"Global key unavailable: {error}")
 
-    controller_status = tk.StringVar(value="Detecting controllers...")
-
-    def capture_controller():
-        if controller.capturing:
-            controller.capturing = False
-        else:
-            if hook is not None:
-                hook.capture(False)
-                binding_status.set(settings["keybind"]["label"])
-            controller.capturing = True
-        show_controller()
-
-    def clear_controller():
-        controller.capturing = False
-        controller.binding = settings["controller"] = None
-        persist()
-        show_controller()
-
-    def show_controller():
-        controller_status.set(controller.describe())
-        controller_button.configure(text="CANCEL" if controller.capturing else "BIND CONTROLLER")
-        clear_button.state(["!disabled"] if controller.binding is not None else ["disabled"])
-
-    controller_button = ttk.Button(ack, text="BIND CONTROLLER", command=capture_controller)
-    controller_button.grid(row=2, column=0, sticky="w", pady=(8, 0))
-    clear_button = ttk.Button(ack, text="CLEAR BINDING", command=clear_controller)
-    clear_button.grid(row=2, column=1, padx=(10, 0), pady=(8, 0))
-    ttk.Label(ack, textvariable=controller_status, wraplength=365).grid(
-        row=3, column=0, columnspan=2, sticky="w", pady=(5, 0))
     try:
-        controller = JoystickInput(pygame, settings["controller"])
-        show_controller()
+        controller = JoystickInput(pygame, routes(settings, "controller"))
     except pygame.error as error:
         controller_status.set(f"Controller input unavailable: {error}")
-        controller_button.state(["disabled"])
-        clear_button.state(["disabled"])
+
+    def show_inputs():
+        if hook:
+            binding_status.set("Key  |  " + settings["keybind"]["label"])
+        if controller:
+            label = controller.describe(settings["controller"])
+            controller_status.set(f"Button  |  {label}  ({len(controller.devices)} connected)")
+
+    def save_inputs():
+        show_inputs()
+        persist()
+
+    def edit_inputs():
+        nonlocal editor
+        editor = BindingEditor(root, settings, hook, controller, save_inputs)
+        root.wait_window(editor.win)
+        editor = None
+
+    show_inputs()
+    ttk.Button(ack, text="MAP CONTROLS", command=edit_inputs).grid(row=0, column=1, padx=(10, 0))
+    for row, var in enumerate((binding_status, controller_status), 1):
+        ttk.Label(ack, textvariable=var, wraplength=365).grid(
+            row=row, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     warnings = ttk.LabelFrame(panel, text=" WARNING SYSTEMS ", padding=9)
     warnings.grid(sticky="ew", pady=10)
@@ -220,6 +208,16 @@ def run_panel(monitor):
         ttk.Checkbutton(warnings, text=label, variable=toggles[key],
                         command=lambda key=key: toggle_warning(key)).grid(
                             row=index // 2, column=index % 2, sticky="w", padx=(0, 12))
+
+    ttk.Button(warnings, text="MAP TOGGLES", command=edit_inputs).grid(
+        row=len(WARNINGS) // 2, column=len(WARNINGS) % 2, sticky="ew")
+
+    def activate(action):
+        if action == "ACK":
+            commands.put(("ack", None))
+        else:
+            toggles[action].set(not toggles[action].get())
+            toggle_warning(action)
 
     mixer = ttk.LabelFrame(panel, text=" AUDIO MIXER ", padding=9)
     mixer.grid(sticky="ew")
@@ -295,7 +293,7 @@ def run_panel(monitor):
             with Image.open(icon) as image:
                 tray_image = image.convert("RGBA")
             tray = pystray.Icon(
-                "SCSAM", tray_image, "SCSAM v0.12.0",
+                "SCSAM", tray_image, "SCSAM v0.12.1",
                 pystray.Menu(
                     pystray.MenuItem("Open control panel", lambda: tray_actions.put("open"), default=True),
                     pystray.MenuItem("MASTER ACK", lambda: commands.put(("ack", None))),
@@ -317,26 +315,23 @@ def run_panel(monitor):
         except Empty:
             pass
         if controller is not None:
-            before = controller.describe()
+            before = tuple(controller.devices)
             for kind, value in controller.poll():
-                if kind == "binding":
-                    settings["controller"] = value
-                    persist()
-                else:
-                    commands.put(("ack", None))
-            if controller.describe() != before:
-                show_controller()
+                if kind == "action":
+                    activate(value)
+                elif editor:
+                    editor.receive("controller", editor.token, value)
+            if tuple(controller.devices) != before:
+                show_inputs()
+                if editor and editor.target:
+                    editor.refresh()
         try:
             while True:
                 kind, value = keys.get_nowait()
-                if kind == "ack":
-                    commands.put(("ack", None))
-                elif kind == "binding":
-                    settings["keybind"] = value
-                    binding_status.set(value["label"])
-                    persist()
-                else:
-                    binding_status.set(settings["keybind"]["label"])
+                if kind == "action":
+                    activate(value)
+                elif editor:
+                    editor.receive("keybind", *value)
         except Empty:
             pass
         try:

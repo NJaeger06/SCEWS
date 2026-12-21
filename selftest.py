@@ -8,7 +8,8 @@ from unittest.mock import Mock
 import main
 from audio_engine import ASSETS, TONES, VOICES, AudioEngine
 from hotkey import GlobalHotkey
-from settings import load_settings, save_settings
+from joystick_input import JoystickInput
+from settings import WARNINGS, assign, load_settings, routes, save_settings
 
 
 def check_settings():
@@ -38,33 +39,80 @@ def check_settings():
 def check_hotkey():
     keyboard, events = Mock(), SimpleQueue()
     settings, _ = load_settings(Path("unused-selftest-settings.json"))
-    hook = GlobalHotkey(keyboard, settings["keybind"], events)
+    hook = GlobalHotkey(keyboard, routes(settings, "keybind"), events)
     keyboard.hook.assert_called_once_with(hook.handle, suppress=False)
 
     def key(scan, name, keypad=False, event_type="down"):
         hook.handle(NS(scan_code=scan, name=name, is_keypad=keypad, event_type=event_type))
 
-    key(72, "8", True)
+    key(9, "8", True)
     assert events.empty()
     key(9, "8")
     key(9, "8")
-    assert events.get_nowait() == ("ack", None) and events.empty()
+    assert events.get_nowait() == ("action", "ACK") and events.empty()
     key(9, "8", event_type="up")
-    key(9, "8")
-    assert events.get_nowait() == ("ack", None)
-    hook.capture(True)
+    token = object()
+    hook.configure({}, token)
     key(1, "esc")
-    assert events.get_nowait() == ("cancel", None)
-    hook.capture(True)
+    assert events.get_nowait() == ("binding", (token, None))
+    hook.configure({}, token)
     key(65, "f7")
-    assert events.get_nowait() == ("binding", dict(scan_code=65, keypad=False, label="f7"))
+    value = dict(scan_code=65, keypad=False, label="f7")
+    assert events.get_nowait() == ("binding", (token, value))
+    assert not assign(settings, "ACK", "keybind", value)
+    hook.configure(routes(settings, "keybind"))
     key(65, "f7")
     assert events.empty()
     key(65, "f7", event_type="up")
     key(65, "f7")
-    assert events.get_nowait() == ("ack", None)
+    assert events.get_nowait() == ("action", "ACK")
+    for i, action in enumerate(WARNINGS, 20):
+        assert not assign(settings, action, "keybind", dict(scan_code=i, keypad=False, label=str(i)))
+        assert not assign(settings, action, "controller", dict(guid="g", name="MFD", slot=0, button=i))
+    assert assign(settings, "RED", "keybind", dict(value, label="other")) == "ACK"
+    assert assign(settings, "ACK", "controller", settings["warning_bindings"]["RED"]["controller"]) == "RED"
+    hook.configure(routes(settings, "keybind"))
+    for i, action in enumerate(WARNINGS, 20):
+        key(i, str(i))
+        key(i, str(i))
+        assert events.get_nowait() == ("action", action) and events.empty()
+        key(i, str(i), event_type="up")
     hook.close()
     keyboard.unhook.assert_called_once_with(keyboard.hook.return_value)
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "settings.json"
+        save_settings(settings, path)
+        assert load_settings(path) == (settings, "")
+        path.write_text('{"warnings":{"ALTITUDE":true},"warning_bindings":{"RED":{"keybind":'
+                        '{"scan_code":9,"keypad":false,"label":"ack"}},"LOCK":{"controller":5}}}')
+        restored, error = load_settings(path)
+        assert not error and restored["warnings"]["ALTITUDE"]
+        assert routes(restored, "keybind") == {(9, False): "ACK"}
+        assert not routes(restored, "controller")
+
+
+def check_buttons():
+    p = Mock()
+    p.JOYBUTTONDOWN, p.JOYBUTTONUP, p.JOYDEVICEADDED, p.JOYDEVICEREMOVED = range(4)
+    p.joystick.get_count.return_value = 0
+    pad = JoystickInput(p, {})
+    pad.devices = {n: (Mock(), "g", "MFD", n) for n in (0, 1)}
+
+    def press(instance, kind=0, button=2):
+        return NS(instance_id=instance, type=kind, button=button)
+
+    pad.capturing = True
+    p.event.get.return_value = [press(0), press(0)]
+    assert list(pad.poll()) == [("binding", dict(guid="g", name="MFD", slot=0, button=2))]
+    pad.routes = {("g", "MFD", 0, 2): "ALTITUDE", ("g", "MFD", 1, 2): "YELLOW"}
+    p.event.get.return_value = [press(0), press(1), press(1), press(0, 1), press(0)]
+    assert list(pad.poll()) == [("action", "YELLOW"), ("action", "ALTITUDE")]
+    p.event.get.return_value = [press(0, 3), press(0)]
+    assert not list(pad.poll()) and (0, 2) not in pad.down
+    pad.routes = {("g", "MFD", 1, i): action for i, action in enumerate(WARNINGS, 3)}
+    p.event.get.return_value = [press(1, button=i) for i in range(3, 3+len(WARNINGS))]
+    assert list(pad.poll()) == [("action", name) for name in WARNINGS]
+    pad.close()
 
 
 class Channel:
@@ -153,7 +201,18 @@ def check_telemetry():
     instruments.radar_altitude = 395
     step()
     assert audio.voice.sound == "400"
+    settings["warnings"]["ALTITUDE"] = False
+    processor.apply_settings(settings)
+    assert not audio.voice.sound
     annunciators.prox, annunciators.misl = 3, 6
+    step()
+    assert audio.tone.sound == "YELLOW" and audio.radar.sound == "LOCK"
+    settings["warnings"]["YELLOW"] = False
+    processor.apply_settings(settings)
+    step()
+    assert not audio.tone.sound and audio.radar.sound == "LOCK"
+    settings["warnings"]["YELLOW"] = True
+    processor.apply_settings(settings)
     step()
     assert audio.tone.sound == "YELLOW" and audio.radar.sound == "LOCK"
     processor.acknowledge()
@@ -217,5 +276,6 @@ if __name__ == "__main__":
         assert path.is_file(), path
     check_settings()
     check_hotkey()
+    check_buttons()
     check_telemetry()
     print("Settings, binding and warning episode checks passed.")

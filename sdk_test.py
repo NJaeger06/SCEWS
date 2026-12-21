@@ -173,15 +173,59 @@ def check_connection(app):
         assert not worker.is_alive()
 
 
+def check_bindings(root):
+    from binding_editor import BindingEditor
+    from settings import WARNINGS, routes
+    from types import SimpleNamespace
+
+    settings, _ = load_settings(Path("unused-selftest-settings.json"))
+    saves = []
+    class Hook:
+        def configure(self, mapping, capture=None):
+            self.mapping, self.capture = mapping, capture
+
+    hook = Hook()
+    controller = SimpleNamespace(devices={0: "MFD"})
+    editor = BindingEditor(root, settings, hook, controller, lambda: saves.append(True))
+    try:
+        for i, action in enumerate(WARNINGS, 20):
+            editor.cells[action, "keybind"][0].invoke()
+            assert hook.capture is not None and not hook.mapping
+            editor.receive("keybind", hook.capture, dict(scan_code=i, keypad=False, label=str(i)))
+            assert hook.mapping[i, False] == action
+            editor.cells[action, "controller"][0].invoke()
+            assert controller.capturing and not controller.routes
+            editor.receive("controller", editor.token, dict(guid="g", name="MFD", slot=0, button=i))
+            assert controller.routes["g", "MFD", 0, i] == action
+        assert len(saves) == len(WARNINGS) * 2
+        editor.begin(("RED", "keybind"))
+        stale = hook.capture
+        editor.dismiss()
+        editor.begin(("YELLOW", "keybind"))
+        editor.receive("keybind", stale, dict(scan_code=70, keypad=False, label="stale"))
+        assert editor.target == ("YELLOW", "keybind")
+        editor.receive("keybind", hook.capture, settings["keybind"])
+        assert "Master ACK" in editor.hint.cget("text")
+        assert "YELLOW" in hook.mapping.values()
+        for kind in ("keybind", "controller"):
+            editor.cells["YELLOW", kind][1].invoke()
+            assert "YELLOW" not in routes(settings, kind).values()
+        editor.begin(("ACK", "controller"))
+    finally:
+        editor.close()
+    assert not controller.capturing and hook.mapping == routes(settings, "keybind")
+
+
 def check_panel():
     import gui
     import startup
-    assert startup.VERSION == "0.12.0"
+    assert startup.VERSION == "0.12.1"
     from tkinter import Tk, Entry, ttk
     root = Tk()
     root.withdraw()
     try:
         gui.apply_theme(root)
+        check_bindings(root)
         commands = SimpleQueue()
         gui.telemetry_dialog(root, commands)
         dialog = root.winfo_children()[0]

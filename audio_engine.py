@@ -1,5 +1,5 @@
 
-"""SCSAM v0.12.0 - Independent Radar Warning Audio Engine."""
+"""SCSAM v0.12.1 - Independent Radar Warning Audio Engine."""
 
 from array import array
 import time
@@ -40,7 +40,7 @@ class AudioEngine:
         self.radar_active = False
 
         print("=" * 50)
-        print("SCSAM AUDIO ENGINE v0.12.0")
+        print("SCSAM AUDIO ENGINE v0.12.1")
         print("=" * 50)
 
         pack = load_pack(voice_pack)
@@ -291,7 +291,7 @@ if __name__ == "__main__":
 
             print()
             print("=" * 50)
-            print("SCSAM v0.12.0 AUDIO TEST")
+            print("SCSAM v0.12.1 AUDIO TEST")
             print("=" * 50)
 
             print("1  - WOOP + PULL UP")

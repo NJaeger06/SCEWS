@@ -1,5 +1,14 @@
 # SCSAM changelog
 
+## v0.12.1 · 21 December 2026
+
+### In-flight warning toggles
+
+- Assign a key and a joystick or MFD button to each of the 13 warning switches in **Map Toggles**.
+- Press once to switch a warning off or on while flying. The panel and saved settings update together, even in the tray.
+- Keep existing Master ACK controls. New bindings start empty. Duplicate assignments show the name of the existing action.
+- Cancel with Esc or clear individual bindings. Holding a control counts as one press.
+
 ## v0.12.0 · 20 December 2026
 
 ### Voice packs

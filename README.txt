@@ -1,9 +1,22 @@
-SCSAM v0.12.0 for Windows x64 | Star Citizen Alpha 5.0.0
+SCSAM v0.12.1 for Windows x64 | Star Citizen Alpha 5.0.0
 
 Independent, unofficial cockpit audio assistant. Neither RSI nor Cloud Imperium
 Games endorses or supports SCSAM. Warnings may be inaccurate, delayed or missing.
 Support and privacy contact is NJaeger06 at https://github.com/NJaeger06/SCSAM/issues.
 Never post passphrases, personal data or unreviewed logs.
+
+Warning toggles in v0.12.1
+Choose MAP TOGGLES under WARNING SYSTEMS or MAP CONTROLS under MASTER ACK.
+Click a cell and press a key or joystick / MFD button. Esc cancels capture.
+Clear removes one binding. Done returns to the panel. New slots start empty.
+Each warning accepts both a key and a button. Existing Master ACK bindings
+stay assigned. Clear or change an existing assignment before reusing it.
+
+Press once to switch off, again to restore. Mappings and switch positions
+save automatically. Shortcuts stay active in the tray. They pass through to
+other apps, so choose unused inputs and avoid keys you use for chat.
+Proximity controls the early beeps. Collision controls the urgent Obstacle
+alert separately. Master ACK only acknowledges current warnings.
 
 Voice packs in v0.12.0
 Open VOICE PACKS & CUSTOM SOUNDS. Switch between Vesper and RadioMale or
@@ -111,7 +124,7 @@ Use 64-bit Python 3.12 with Tk on Windows. From the source folder run
 The descriptor is supplied. To regenerate it with protoc 30.2, run
   protoc -I SDK/proto --include_imports --descriptor_set_out=SDK/telemetry.desc sc/game/telemetry/v1/api.proto
 
-dist\SCSAM-v0.12.0 contains the portable build. dist\SCSAM.exe is a single-file
+dist\SCSAM-v0.12.1 contains the portable build. dist\SCSAM.exe is a single-file
 alternative that needs a working Windows temp directory for Tcl/Tk extraction.
 If it reports an init.tcl error, use the portable folder instead.
 Pass --self-test to either executable to use dummy audio and a temporary local

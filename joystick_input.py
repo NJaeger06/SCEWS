@@ -3,9 +3,9 @@ import os
 
 
 class JoystickInput:
-    def __init__(self, pygame, binding):
+    def __init__(self, pygame, routes):
         self.pygame = pygame
-        self.binding = binding
+        self.routes = routes
         self.capturing = False
         self.devices = {}
         self.down = set()
@@ -41,25 +41,14 @@ class JoystickInput:
         self.devices[instance] = joystick, guid, name, slot
         self.down.update(pressed)
 
-    @staticmethod
-    def identity(binding):
-        return binding["guid"], binding["name"], binding["slot"]
-
-    def describe(self):
-        count = len(self.devices)
-        if self.capturing:
-            if not count:
-                return "Connect a controller, then press a button."
-            return "Press the controller button to bind."
-        if self.binding is None:
-            if not count:
-                return "No controllers detected"
-            return f"Unassigned · {count} connected"
-        binding = self.binding
-        suffix = f" #{binding['slot'] + 1}" if binding["slot"] else ""
-        label = f"{binding['name']}{suffix} · Button {binding['button'] + 1}"
-        if not any(device[1:] == self.identity(binding) for device in self.devices.values()):
-            label += " (disconnected)"
+    def describe(self, binding):
+        if binding is None:
+            return "Unassigned"
+        slot = f" #{binding['slot'] + 1}" if binding["slot"] else ""
+        label = f"{binding['name']}{slot} / B{binding['button'] + 1}"
+        identity = binding["guid"], binding["name"], binding["slot"]
+        if not any(device[1:] == identity for device in self.devices.values()):
+            label += " (offline)"
         return label
 
     def poll(self):
@@ -81,13 +70,12 @@ class JoystickInput:
                 self.down.add(key)
                 _, guid, name, slot = self.devices[event.instance_id]
                 if self.capturing:
-                    self.binding = dict(guid=guid, name=name, slot=slot, button=event.button)
                     self.capturing = False
-                    yield "binding", self.binding
-                elif (self.binding is not None
-                      and self.identity(self.binding) == (guid, name, slot)
-                      and self.binding["button"] == event.button):
-                    yield "ack", None
+                    yield "binding", dict(guid=guid, name=name, slot=slot, button=event.button)
+                else:
+                    action = self.routes.get((guid, name, slot, event.button))
+                    if action is not None:
+                        yield "action", action
 
     def close(self):
         self.pygame.joystick.quit()
