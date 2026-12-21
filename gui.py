@@ -79,7 +79,7 @@ def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
 def run_panel(monitor):
     root = tk.Tk()
     style = apply_theme(root)
-    root.title("SCSAM v0.12.1 | TACTICAL GREEN")
+    root.title("SCSAM v0.12.2 | TACTICAL GREEN")
     icon = ICON
     root.resizable(False, False)
     settings, load_error = load_settings()
@@ -92,7 +92,7 @@ def run_panel(monitor):
 
     panel = ttk.Frame(root, padding=18)
     panel.grid(sticky="nsew")
-    ttk.Label(panel, text="SCSAM  v0.12.1", style="Title.TLabel").grid(sticky="w")
+    ttk.Label(panel, text="SCSAM  v0.12.2", style="Title.TLabel").grid(sticky="w")
     ttk.Label(panel, text="STAR CITIZEN SOUND ASSIST MODULE", style="Subtitle.TLabel").grid(sticky="w", pady=(0, 10))
 
     def persist():
@@ -293,7 +293,7 @@ def run_panel(monitor):
             with Image.open(icon) as image:
                 tray_image = image.convert("RGBA")
             tray = pystray.Icon(
-                "SCSAM", tray_image, "SCSAM v0.12.1",
+                "SCSAM", tray_image, "SCSAM v0.12.2",
                 pystray.Menu(
                     pystray.MenuItem("Open control panel", lambda: tray_actions.put("open"), default=True),
                     pystray.MenuItem("MASTER ACK", lambda: commands.put(("ack", None))),
@@ -316,11 +316,14 @@ def run_panel(monitor):
             pass
         if controller is not None:
             before = tuple(controller.devices)
+            last = controller.last_press
             for kind, value in controller.poll():
                 if kind == "action":
                     activate(value)
                 elif editor:
                     editor.receive("controller", editor.token, value)
+            if editor and (last is not controller.last_press or tuple(controller.devices) != before):
+                editor.show_input()
             if tuple(controller.devices) != before:
                 show_inputs()
                 if editor and editor.target:
@@ -339,9 +342,9 @@ def run_panel(monitor):
                 telemetry_status.set(status.get_nowait())
         except Empty:
             pass
-        root.after(25, poll)
+        root.after(15, poll)
 
-    root.after(25, poll)
+    root.after(15, poll)
     try:
         root.mainloop()
     finally:

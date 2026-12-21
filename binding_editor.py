@@ -40,8 +40,11 @@ class BindingEditor:
                                        command=lambda t=target: self.clear(t))
                     clear.grid(row=row, column=col + 1, padx=(3, 9))
                 self.cells[target] = button, clear
+        self.input_status = ttk.Label(box, foreground=GREEN, wraplength=610)
+        self.input_status.grid(row=len(ACTIONS)+1, columnspan=5, sticky="w", pady=(9, 0))
+        self.show_input()
         footer = ttk.Frame(box)
-        footer.grid(row=len(ACTIONS)+1, columnspan=5, sticky="ew", pady=(10, 0))
+        footer.grid(row=len(ACTIONS)+2, columnspan=5, sticky="ew", pady=(10, 0))
         self.hint = ttk.Label(footer, wraplength=470)
         self.hint.pack(side="left")
         self.done = ttk.Button(footer, command=self.dismiss)
@@ -52,6 +55,16 @@ class BindingEditor:
         self.refresh()
         win.grab_set()
         win.focus_set()
+
+    def show_input(self):
+        if not self.controller:
+            label = "Controller input unavailable"
+        else:
+            count = len(self.controller.devices)
+            last = self.controller.last_press
+            label = f"{count} connected  |  "
+            label += "Last press  " + self.controller.describe(last) if last else "Tap a button to test input"
+        self.input_status.configure(text=label)
 
     def check_focus(self):
         if self.target and self.win.winfo_exists() and self.win.focus_displayof() is None:

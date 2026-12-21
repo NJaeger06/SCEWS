@@ -44,5 +44,5 @@ distribution = COLLECT(
     portable,
     analysis.binaries,
     analysis.datas,
-    name="SCSAM-v0.12.1",
+    name="SCSAM-v0.12.2",
 )

@@ -96,7 +96,10 @@ def check_buttons():
     p.JOYBUTTONDOWN, p.JOYBUTTONUP, p.JOYDEVICEADDED, p.JOYDEVICEREMOVED = range(4)
     p.joystick.get_count.return_value = 0
     pad = JoystickInput(p, {})
-    pad.devices = {n: (Mock(), "g", "MFD", n) for n in (0, 1)}
+    states = {0: set(), 1: set()}
+    def device(n):
+        return NS(get_numbuttons=lambda: 44, get_button=lambda b: b in states[n], quit=lambda: None)
+    pad.devices = {n: (device(n), "g", "MFD", n) for n in (0, 1)}
 
     def press(instance, kind=0, button=2):
         return NS(instance_id=instance, type=kind, button=button)
@@ -112,6 +115,37 @@ def check_buttons():
     pad.routes = {("g", "MFD", 1, i): action for i, action in enumerate(WARNINGS, 3)}
     p.event.get.return_value = [press(1, button=i) for i in range(3, 3+len(WARNINGS))]
     assert list(pad.poll()) == [("action", name) for name in WARNINGS]
+    p.event.get.return_value = []
+    assert not list(pad.poll())
+    # Physical button polling without SDL events, including buttons above 32.
+    p.event.get.return_value = []
+    pad.routes = {("g", "MFD", 1, 14): "YELLOW", ("g", "MFD", 1, 40): "RED"}
+    mask = 1 << 14
+    pad.native = {1: lambda: mask}
+    pad.capturing = True
+    assert list(pad.poll()) == [("binding", dict(guid="g", name="MFD", slot=1, button=14))]
+    assert not list(pad.poll())
+    mask = 0
+    assert not list(pad.poll())
+    states[1] = {14, 40}
+    mask = 1 << 14
+    p.event.get.return_value = [press(1, button=14)]
+    assert list(pad.poll()) == [("action", "YELLOW"), ("action", "RED")]
+    assert not list(pad.poll())
+    p.event.get.return_value = []
+    states[1].clear()
+    assert not list(pad.poll())
+    mask = 0
+    assert not list(pad.poll())
+    pad.ready_at[1] = float("inf")
+    mask = 1 << 14
+    assert not list(pad.poll())
+    pad.ready_at[1] = 0
+    assert not list(pad.poll())
+    mask = 0
+    assert not list(pad.poll())
+    mask = 1 << 14
+    assert list(pad.poll()) == [("action", "YELLOW")]
     pad.close()
 
 

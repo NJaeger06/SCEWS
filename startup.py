@@ -1,4 +1,4 @@
-"""SCSAM v0.12.1 - Startup, consent and telemetry setup."""
+"""SCSAM v0.12.2 - Startup, consent and telemetry setup."""
 
 import ctypes
 import os
@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 
-VERSION = "0.12.1"
+VERSION = "0.12.2"
 AGREEMENT_VERSION = "1.2"
 
 APP_DIR = Path(

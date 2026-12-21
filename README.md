@@ -2,7 +2,7 @@
 
 *Fly by instinct. Listen to your ship.*
 
-**v0.12.1 · Windows x64 · Star Citizen Alpha 5.0.0**
+**v0.12.2 · Windows x64 · Star Citizen Alpha 5.0.0**
 
 SCSAM turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCSAM runs alongside the game and leaves flight controls to you.
 
@@ -10,11 +10,11 @@ SCSAM turns your ship's telemetry into spoken warnings and cockpit tones. Choose
 
 > **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCSAM is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
-## [Download SCSAM v0.12.1 for Windows](https://github.com/NJaeger06/SCSAM/releases/tag/v0.12.1)
+## [Download SCSAM v0.12.2 for Windows](https://github.com/NJaeger06/SCSAM/releases/tag/v0.12.2)
 
-**No Python required.** Download [`SCSAM-v0.12.1.exe`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.1/SCSAM-v0.12.1.exe) and run the standalone app directly.
+**No Python required.** Download [`SCSAM-v0.12.2.exe`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.2/SCSAM-v0.12.2.exe) and run the standalone app directly.
 
-Prefer the portable ZIP? Download [`SCSAM-v0.12.1-Windows.zip`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.1/SCSAM-v0.12.1-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
+Prefer the portable ZIP? Download [`SCSAM-v0.12.2-Windows.zip`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.2/SCSAM-v0.12.2-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
 
 Then follow [Connect to your ship](#connect-to-your-ship) below.
 
@@ -90,7 +90,7 @@ From the same PowerShell window, run the offline checks before building. The SDK
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm SCSAM.spec
 ```
 
-The build produces `dist\SCSAM.exe` and a portable directory under `dist\SCSAM-v0.12.1`. Keep the portable executable and its `_internal` folder together.
+The build produces `dist\SCSAM.exe` and a portable directory under `dist\SCSAM-v0.12.2`. Keep the portable executable and its `_internal` folder together.
 
 ## Credits and licences
 

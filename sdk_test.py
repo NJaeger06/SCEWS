@@ -185,7 +185,7 @@ def check_bindings(root):
             self.mapping, self.capture = mapping, capture
 
     hook = Hook()
-    controller = SimpleNamespace(devices={0: "MFD"})
+    controller = SimpleNamespace(devices={0: "MFD"}, last_press=None)
     editor = BindingEditor(root, settings, hook, controller, lambda: saves.append(True))
     try:
         for i, action in enumerate(WARNINGS, 20):
@@ -219,7 +219,7 @@ def check_bindings(root):
 def check_panel():
     import gui
     import startup
-    assert startup.VERSION == "0.12.1"
+    assert startup.VERSION == "0.12.2"
     from tkinter import Tk, Entry, ttk
     root = Tk()
     root.withdraw()

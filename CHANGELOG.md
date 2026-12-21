@@ -1,5 +1,10 @@
 # SCSAM changelog
 
+## v0.12.2 - 21 December 2026
+
+- Read button state directly as well as listening for controller events. On Windows, also check the first 32 buttons of uniquely matched USB devices through WinMM.
+- Show the last pressed button in Map Toggles and ignore held switches while a controller initializes.
+
 ## v0.12.1 · 21 December 2026
 
 ### In-flight warning toggles

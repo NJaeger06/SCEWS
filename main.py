@@ -1,5 +1,5 @@
 
-"""SCSAM v0.12.1 - Star Citizen Sound Assist Module.
+"""SCSAM v0.12.2 - Star Citizen Sound Assist Module.
 Independent RWR channel and absolute missile priority.
 """
 
@@ -872,7 +872,7 @@ def monitor(settings, commands, stop, report):
 
         audio = AudioEngine(settings["voice_pack"])
         processor = TelemetryProcessor(audio, settings)
-        logger.info("SCSAM v0.12.1 starting")
+        logger.info("SCSAM v0.12.2 starting")
         try:
             method = load_schema()
             logger.info("Telemetry SDK sc-5.0.4 loaded")
