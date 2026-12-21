@@ -10,6 +10,14 @@ SCSAM turns your ship's telemetry into spoken warnings and cockpit tones. Choose
 
 > **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCSAM is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
+## [Download SCSAM v0.12.0 for Windows](https://github.com/NJaeger06/SCSAM/releases/tag/v0.12.0)
+
+**No Python required.** Download [`SCSAM-v0.12.0.exe`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.0/SCSAM-v0.12.0.exe) and run the standalone app directly.
+
+Prefer the portable ZIP? Download [`SCSAM-v0.12.0-Windows.zip`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.0/SCSAM-v0.12.0-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
+
+Then follow [Connect to your ship](#connect-to-your-ship) below.
+
 ## Start from source
 
 This repository includes the Python source, both voice packs, warning tones and the telemetry definitions for Alpha 5.0.0. Use **Code → Download ZIP**, extract the archive, then open PowerShell in the folder containing `main.py`. Install Python 3.12 (64-bit) with Tk first.
