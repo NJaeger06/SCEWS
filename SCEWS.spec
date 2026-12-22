@@ -3,7 +3,7 @@ from pathlib import Path
 
 source = Path(SPECPATH)
 shared = source
-icon = source / "SCSAM-mfd.ico"
+icon = source / "SCEWS-mfd.ico"
 analysis = Analysis(
     [str(source / "main.py")],
     pathex=[str(shared)],
@@ -24,7 +24,7 @@ exe = EXE(
     analysis.scripts,
     analysis.binaries,
     analysis.datas,
-    name="SCSAM",
+    name="SCEWS",
     icon=str(icon),
     console=False,
 )
@@ -36,7 +36,7 @@ portable = EXE(
     analysis.scripts,
     [],
     exclude_binaries=True,
-    name="SCSAM-Portable",
+    name="SCEWS-Portable",
     icon=str(icon),
     console=False,
 )
@@ -44,5 +44,6 @@ distribution = COLLECT(
     portable,
     analysis.binaries,
     analysis.datas,
-    name="SCSAM-v0.12.2",
+    name="SCEWS-v0.12.3",
 )
+

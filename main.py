@@ -1,5 +1,5 @@
 
-"""SCSAM v0.12.2 - Star Citizen Sound Assist Module.
+"""SCEWS v0.12.3 - Starcitizen Early Warning System.
 Independent RWR channel and absolute missile priority.
 """
 
@@ -655,18 +655,18 @@ import os
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
-LOG_DIR = Path(
-    os.environ.get("LOCALAPPDATA", str(Path.home()))
-) / "SCSAM" / "Logs"
+from app_paths import user_data_dir
 
-logger = logging.getLogger("SCSAM")
+LOG_DIR = user_data_dir() / "Logs"
+
+logger = logging.getLogger("SCEWS")
 logger.setLevel(logging.INFO)
 
 try:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     handler = RotatingFileHandler(
-        LOG_DIR / "SCSAM.log",
+        LOG_DIR / "SCEWS.log",
         maxBytes=1000000,
         backupCount=3,
         encoding="utf-8"
@@ -872,7 +872,7 @@ def monitor(settings, commands, stop, report):
 
         audio = AudioEngine(settings["voice_pack"])
         processor = TelemetryProcessor(audio, settings)
-        logger.info("SCSAM v0.12.2 starting")
+        logger.info("SCEWS v0.12.3 starting")
         try:
             method = load_schema()
             logger.info("Telemetry SDK sc-5.0.4 loaded")
@@ -967,3 +967,4 @@ if __name__ == "__main__":
     from gui import run_panel
 
     run_panel(monitor)
+

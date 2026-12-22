@@ -221,20 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-# SCSAM telemetry schemas
+# SCEWS telemetry schemas
 /Schema/*.desc
 /Schema/*.proto
 
-# SCSAM executable builds
+# SCEWS executable builds
 /dist/
 /build/
 *.exe
 
-# SCSAM local user settings
+# SCEWS local user settings
 /user_sounds/
 /user_settings.json
 
-# SCSAM v0.12.0 preferences, imported audio and local sessions
+# SCEWS v0.12.0 preferences, imported audio and local sessions
 /settings.json
 /settings.tmp
 /CustomSounds/
@@ -243,4 +243,5 @@ __marimo__/
 /agreement_version.txt
 
 # Track the maintained Windows build recipe
-!/SCSAM.spec
+!/SCEWS.spec
+

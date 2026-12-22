@@ -1,9 +1,9 @@
 """Persistent control panel preferences."""
 import json
-import os
 import math
 import sys
 from pathlib import Path
+from app_paths import user_data_dir
 
 WARNINGS = {
     "SH_LOW": "Shields low", "SH_CRIT": "Shields critical", "SH_DOWN": "Shields down",
@@ -16,7 +16,7 @@ VOLUMES = {"master": 0.60, "voice": 0.30, "warning": 0.30, "radar": 0.30}
 SETTINGS_PATH = Path(sys.executable if getattr(sys, "frozen", False) else __file__).with_name("settings.json")
 # Respect portable installations. New installs share preferences across upgrades.
 if getattr(sys, "frozen", False) and not SETTINGS_PATH.is_file():
-    SETTINGS_PATH = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "SCSAM" / "settings.json"
+    SETTINGS_PATH = user_data_dir() / "settings.json"
 DEFAULT_BINDING = {"scan_code": 9, "keypad": False, "label": "8"}
 
 
@@ -124,3 +124,4 @@ def save_settings(settings, path=SETTINGS_PATH):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
+

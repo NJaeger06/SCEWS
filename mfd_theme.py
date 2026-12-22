@@ -1,4 +1,4 @@
-"""SCSAM Tactical Green MFD Theme."""
+"""SCEWS Tactical Green MFD Theme."""
 
 import ctypes
 import logging
@@ -6,16 +6,16 @@ import sys
 from pathlib import Path
 from tkinter import TclError, ttk
 
-ICON = Path(__file__).with_name("SCSAM-mfd.ico")
+ICON = Path(__file__).with_name("SCEWS-mfd.ico")
 
 
 def set_app_identity():
     if sys.platform == "win32":
         try:
             ctypes.OleDLL("shell32").SetCurrentProcessExplicitAppUserModelID(
-                ctypes.c_wchar_p("NJaeger06.SCSAM.Desktop"))
+                ctypes.c_wchar_p("NJaeger06.SCEWS.Desktop"))
         except OSError:
-            logging.exception("Could not set SCSAM taskbar identity")
+            logging.exception("Could not set SCEWS taskbar identity")
 
 
 def set_window_icon(window):
@@ -317,3 +317,4 @@ def telemetry_colour(message):
         return GREEN
 
     return TEXT
+

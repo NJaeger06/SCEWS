@@ -56,7 +56,7 @@ def open_editor(root, settings, commands, persist):
 
     win = tk.Toplevel(root)
     set_window_icon(win)
-    win.title("SCSAM | Voice packs & custom sounds")
+    win.title("SCEWS | Voice packs & custom sounds")
     win.transient(root)
     win.resizable(False, False)
     win.grab_set()
@@ -172,7 +172,7 @@ def open_editor(root, settings, commands, persist):
         def default():
             if kind == "Voice":
                 return default_voice(pack, key)
-            return pygame.mixer.Sound(str(ASSETS / "warning Beeps" / f"SCSAM_{TONES[key]}.wav"))
+            return pygame.mixer.Sound(str(ASSETS / "warning Beeps" / f"SCEWS_{TONES[key]}.wav"))
 
         try:
             if not pygame.mixer.get_init():
@@ -226,3 +226,4 @@ def open_editor(root, settings, commands, persist):
         messagebox.showerror("Audio unavailable", "Wait for audio to start, then try again.", parent=root)
         return
     switch()
+

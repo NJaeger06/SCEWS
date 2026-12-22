@@ -1,37 +1,34 @@
-"""SCSAM v0.12.2 - Startup, consent and telemetry setup."""
+"""SCEWS v0.12.3 - Startup, consent and telemetry setup."""
 
 import ctypes
-import os
 import tkinter as tk
 
 from ctypes import wintypes
-from pathlib import Path
 from tkinter import messagebox, ttk
+from app_paths import user_data_dir
 
 
-VERSION = "0.12.2"
+VERSION = "0.12.3"
 AGREEMENT_VERSION = "1.2"
 
-APP_DIR = Path(
-    os.environ.get("LOCALAPPDATA", str(Path.home()))
-) / "SCSAM"
+APP_DIR = user_data_dir()
 
 ACCEPTANCE_FILE = APP_DIR / "agreement_version.txt"
 
 _mutex = None
 
-AGREEMENT = """STAR CITIZEN SOUND ASSIST MODULE (SCSAM)
+AGREEMENT = """STARCITIZEN EARLY WARNING SYSTEM (SCEWS)
 
 USER AGREEMENT AND DISCLAIMER
 
-SCSAM is an independent, community-developed third-party
+SCEWS is an independent, community-developed third-party
 application and is not affiliated with, endorsed by, or
 supported by Cloud Imperium Games or Roberts Space Industries.
 
 
 THIRD-PARTY CREDITS AND ACKNOWLEDGEMENTS
 
-SCSAM acknowledges Sokren, developer of SC Telemetry Deck,
+SCEWS acknowledges Sokren, developer of SC Telemetry Deck,
 for their contributions to the Star Citizen telemetry
 community.
 
@@ -46,8 +43,8 @@ included SDK licence and notices.
 
 TELEMETRY AND PRIVACY
 
-SCSAM reads the local game stream for cockpit warnings.
-Enable Game Telemetry in Star Citizen. In SCSAM you can
+SCEWS reads the local game stream for cockpit warnings.
+Enable Game Telemetry in Star Citizen. In SCEWS you can
 enter its passphrase manually or choose Auto Connect.
 Auto Connect reads GameTelemetryPassphrase from the
 running game's local profile when connecting. It stays
@@ -57,25 +54,25 @@ actions off.
 
 Only the game on this PC receives the passphrase. It is
 held in memory for reconnects until you disconnect, it is
-rejected, or you quit. SCSAM does not save it or record
+rejected, or you quit. SCEWS does not save it or record
 telemetry frames. No gameplay commands are sent.
-SCSAM leaves Windows and game settings unchanged.
+SCEWS leaves Windows and game settings unchanged.
 
 Preferences, custom sounds and rotating diagnostic logs
 stay on this PC. See README.txt for locations and removal.
 Support and privacy contact: NJaeger06 via
-https://github.com/NJaeger06/SCSAM/issues
+https://github.com/NJaeger06/SCEWS/issues
 Never post your passphrase or private information.
 
 
 DISCLAIMER
 
-SCSAM is experimental software provided as-is.
+SCEWS is experimental software provided as-is.
 
 Game updates may affect functionality, compatibility
 and warning accuracy.
 
-SCSAM is a supplementary audio assistance application.
+SCEWS is a supplementary audio assistance application.
 Warnings may be delayed, inaccurate or unavailable.
 
 Use of this software is at your own risk.
@@ -116,6 +113,7 @@ def acquire_instance():
     handle = kernel.CreateMutexW(
         None,
         False,
+        # Share the legacy mutex so old and new builds cannot run together.
         r"Local\SCSAM_SingleInstance"
     )
 
@@ -166,7 +164,7 @@ def show_agreement():
     root = tk.Tk()
     from mfd_theme import apply_theme
     apply_theme(root)
-    root.title("SCSAM - User Agreement")
+    root.title("SCEWS - User Agreement")
     root.configure(bg="#030A05")
 
     width = min(720, root.winfo_screenwidth() - 60)
@@ -185,7 +183,7 @@ def show_agreement():
 
     tk.Label(
         header,
-        text="SCSAM",
+        text="SCEWS",
         bg="#030A05",
         fg="#39FF6A",
         font=("Consolas", 23, "bold")
@@ -228,7 +226,7 @@ def show_agreement():
                 save_agreement()
             except OSError:
                 messagebox.showwarning(
-                    "SCSAM",
+                    "SCEWS",
                     "Unable to save your preference. "
                     "The agreement may appear again.",
                     parent=root
@@ -326,8 +324,8 @@ def startup():
     if not acquire_instance():
 
         notify(
-            "SCSAM",
-            "SCSAM is already running.\n\n"
+            "SCEWS",
+            "SCEWS is already running.\n\n"
             "Please check your system tray."
         )
 
@@ -339,3 +337,4 @@ def startup():
             return False
 
     return True
+

@@ -1,4 +1,11 @@
-# SCSAM changelog
+# SCEWS changelog
+
+## v0.12.3 - 22 December 2026 (source; Windows build pending)
+
+- Rename the project to SCEWS (Starcitizen Early Warning System), including app windows, tray menus, launcher, icon filename, build outputs and bundled warning-tone filenames.
+- Update repository links and documentation. Published v0.12.2 binaries retain their original names and branding.
+- Keep portable preferences and reuse existing SCSAM per-user data when no SCEWS data folder exists. Preserve custom clips, imported voice packs, bindings and agreement memory.
+- Share the legacy single-instance lock with older builds to prevent both versions playing alerts together.
 
 ## v0.12.2 - 21 December 2026
 
@@ -37,3 +44,4 @@ Offline tests covered pack switching and import, missing files, persistence, the
 
 - **v0.11.x** moved to the official Star Citizen 5.0 Telemetry SDK and in-game telemetry settings. Added automatic connection and manual session passphrases.
 - **v0.10.x** introduced the cockpit control panel, configurable alerts, audio controls, keyboard and controller acknowledgement, custom sounds and saved preferences.
+

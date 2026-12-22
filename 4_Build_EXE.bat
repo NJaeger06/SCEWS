@@ -1,5 +1,6 @@
 @echo off
 cd /d "%~dp0"
-python -m PyInstaller --noconfirm SCSAM.spec
+python -m PyInstaller --noconfirm SCEWS.spec
 if errorlevel 1 exit /b 1
-echo Built dist\SCSAM.exe and dist\SCSAM-v0.12.2\SCSAM-Portable.exe
+echo Built dist\SCEWS.exe and dist\SCEWS-v0.12.3\SCEWS-Portable.exe
+

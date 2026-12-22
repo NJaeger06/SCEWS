@@ -1,20 +1,22 @@
-# SCSAM — Star Citizen Sound Assist Module
+# SCEWS — Starcitizen Early Warning System
 
 *Fly by instinct. Listen to your ship.*
 
-**v0.12.2 · Windows x64 · Star Citizen Alpha 5.0.0**
+**v0.12.3 source · Windows x64 · Star Citizen Alpha 5.0.0**
 
-SCSAM turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCSAM runs alongside the game and leaves flight controls to you.
+SCEWS turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCEWS runs alongside the game and leaves flight controls to you.
 
-[Setup and troubleshooting](README.txt) · [Voice pack filenames](VOICE-PACKS.txt) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/NJaeger06/SCSAM/issues)
+[Setup and troubleshooting](README.txt) · [Voice pack filenames](VOICE-PACKS.txt) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/NJaeger06/SCEWS/issues)
 
-> **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCSAM is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
+> **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCEWS is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
-## [Download SCSAM v0.12.2 for Windows](https://github.com/NJaeger06/SCSAM/releases/tag/v0.12.2)
+## [Download the published Windows build (v0.12.2)](https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.2)
 
-**No Python required.** Download [`SCSAM-v0.12.2.exe`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.2/SCSAM-v0.12.2.exe) and run the standalone app directly.
+The source on this branch is **SCEWS v0.12.3**. A Windows build with the new branding has not been published yet. The previous v0.12.2 downloads still display SCSAM and retain their original filenames.
 
-Prefer the portable ZIP? Download [`SCSAM-v0.12.2-Windows.zip`](https://github.com/NJaeger06/SCSAM/releases/download/v0.12.2/SCSAM-v0.12.2-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
+**No Python required.** Download [`SCSAM-v0.12.2.exe`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.2/SCSAM-v0.12.2.exe) and run the standalone app directly.
+
+Prefer the portable ZIP? Download [`SCSAM-v0.12.2-Windows.zip`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.2/SCSAM-v0.12.2-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
 
 Then follow [Connect to your ship](#connect-to-your-ship) below.
 
@@ -26,7 +28,7 @@ Flying low? Put **Altitude callouts** on one MFD button and **Proximity** on ano
 2. Click a cell beside any of the 13 warnings. Press one keyboard key or a joystick, HOTAS or MFD button. You can assign both to the same warning. Use **Esc** to cancel or **Clear** to remove a binding.
 3. Choose **Done** and return to the game. One press flips the checkbox, even in the system tray. Holding the button does not keep switching it. Bindings and warning states save across restarts.
 
-All new slots start empty. **Master ACK** still silences current alerts and keeps your existing assignments. SCSAM rejects duplicate assignments. Its global shortcuts also reach the game and other apps, so choose unused inputs and avoid keys you type in chat.
+All new slots start empty. **Master ACK** still silences current alerts and keeps your existing assignments. SCEWS rejects duplicate assignments. Its global shortcuts also reach the game and other apps, so choose unused inputs and avoid keys you type in chat.
 
 ## Start from source
 
@@ -41,14 +43,14 @@ py -3.12 -m venv .venv
 ### Connect to your ship
 
 1. In Star Citizen, open **Options → Comms, FOIP, VR & Head Tracking**. Set **Local Services Access** to **Local Only** and **Game Telemetry** to **Yes**. Leave **Game Telemetry Actions** off.
-2. In SCSAM, select **Telemetry → Auto Connect** to read the running game's telemetry passphrase from its local profile. For a manual session, enter the **Game Telemetry Passphrase** instead. Never enter your RSI password.
+2. In SCEWS, select **Telemetry → Auto Connect** to read the running game's telemetry passphrase from its local profile. For a manual session, enter the **Game Telemetry Passphrase** instead. Never enter your RSI password.
 3. Take the pilot seat. The status should change from **Standby** to **Monitoring**. If it keeps waiting, follow the [connection checks](README.txt).
 
 Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment variable and legacy schema download.
 
 ## What you hear
 
-| Event | SCSAM response |
+| Event | SCEWS response |
 | --- | --- |
 | Incoming missile | Repeating warning tone and one spoken alert per continuous threat |
 | Hostile radar lock | Independent radar tone |
@@ -63,7 +65,7 @@ Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment
 
 **Shield recovery** stays quiet. The alert logic checks power, generators and emitters. The three damage thresholds and quiet regeneration were confirmed in a live flight test.
 
-**Limits** include reliance on the game's warning indicators. Pull Up estimates time to impact using radar altitude and descent speed. It cannot see terrain ahead. SCSAM does not confirm your own missile seeker lock.
+**Limits** include reliance on the game's warning indicators. Pull Up estimates time to impact using radar altitude and descent speed. It cannot see terrain ahead. SCEWS does not confirm your own missile seeker lock.
 
 ## Make the cockpit yours
 
@@ -71,30 +73,31 @@ Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment
 - A custom clip takes priority over the selected pack. Missing pack lines use Vesper. **Clear override** restores the selected pack's sound. Your selection and replacements survive restarts.
 - Packs leave altitude calls and tones alone. You can still replace them individually. See the [complete naming and format guide](VOICE-PACKS.txt).
 - Use **Master ACK** or bind a keyboard key or controller button to acknowledge active warnings. Adjust voice, warning and radar volume independently. Master starts at 60% and each channel at 30%.
-- Sink Rate, altitude callouts and low fuel start disabled. Choose **Exit SCSAM** in the system tray to quit fully.
+- Sink Rate, altitude callouts and low fuel start disabled. Choose **Exit SCEWS** in the system tray to quit fully.
 
 ## Local data and support
 
-SCSAM reads the local gRPC stream at `127.0.0.1:2942`. It sends no gameplay actions, reads no game memory and makes no changes to game files. Auto Connect remembers your preference. The telemetry passphrase stays in memory for the session. **Disconnect** clears it and disables Auto Connect.
+SCEWS reads the local gRPC stream at `127.0.0.1:2942`. It sends no gameplay actions, reads no game memory and makes no changes to game files. Auto Connect remembers your preference. The telemetry passphrase stays in memory for the session. **Disconnect** clears it and disables Auto Connect.
 
-Source runs keep settings and custom audio beside the scripts. Diagnostic logs stay in `%LOCALAPPDATA%\SCSAM\Logs`. See [storage, retention and removal](README.txt). For support or privacy questions, contact [NJaeger06 through Issues](https://github.com/NJaeger06/SCSAM/issues). Include the game version, ship, expected alert and what you heard. Keep passphrases, personal details and unreviewed logs out of public reports.
+Source runs keep settings and custom audio beside the scripts. New installations store diagnostic logs in `%LOCALAPPDATA%\SCEWS\Logs`. Existing installations reuse `%LOCALAPPDATA%\SCSAM` when no SCEWS data folder exists, preserving preferences, imported packs, custom sounds and agreement memory. Portable settings beside the app keep priority. See [storage, retention and removal](README.txt). For support or privacy questions, contact [NJaeger06 through Issues](https://github.com/NJaeger06/SCEWS/issues). Include the game version, ship, expected alert and what you heard. Keep passphrases, personal details and unreviewed logs out of public reports.
 
 ## Test and build
 
 From the same PowerShell window, run the offline checks before building. The SDK test uses dummy audio and a temporary local server. You can run `audio_engine.py` separately to listen to the sounds.
 
 ```powershell
+.\.venv\Scripts\python.exe rebrand_test.py
 .\.venv\Scripts\python.exe selftest.py
 .\.venv\Scripts\python.exe sdk_test.py
 .\.venv\Scripts\python.exe -m pip install pyinstaller
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm SCSAM.spec
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm SCEWS.spec
 ```
 
-The build produces `dist\SCSAM.exe` and a portable directory under `dist\SCSAM-v0.12.2`. Keep the portable executable and its `_internal` folder together.
+The build produces `dist\SCEWS.exe` and a portable directory under `dist\SCEWS-v0.12.3`. Keep the portable executable and its `_internal` folder together.
 
 ## Credits and licences
 
-Jaeger develops SCSAM with community feedback and AI-assisted programming. The project is free, with no paid features. Ship compatibility reports, documentation fixes and original audio contributions are welcome. Include the source and usage terms for any contributed audio.
+Jaeger develops SCEWS with community feedback and AI-assisted programming. The project is free, with no paid features. Ship compatibility reports, documentation fixes and original audio contributions are welcome. Include the source and usage terms for any contributed audio.
 
 Thanks to **Sokren** for [SC Telemetry Deck](https://github.com/Sokren/sc-telemetry-deck) and the schema work used by earlier SCSAM builds. This version uses [CIG's official Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4).
 
@@ -102,3 +105,4 @@ Thanks to **Sokren** for [SC Telemetry Deck](https://github.com/Sokren/sc-teleme
 
 *No mission too far. No task too small.*  
 — Jaeger
+

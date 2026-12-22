@@ -19,7 +19,7 @@ def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
     from telemetry_decoder import valid_passphrase
 
     win = tk.Toplevel(root)
-    win.title("SCSAM | Star Citizen 5.0 telemetry")
+    win.title("SCEWS | Star Citizen 5.0 telemetry")
     win.transient(root)
     win.resizable(False, False)
     set_window_icon(win)
@@ -79,7 +79,7 @@ def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
 def run_panel(monitor):
     root = tk.Tk()
     style = apply_theme(root)
-    root.title("SCSAM v0.12.2 | TACTICAL GREEN")
+    root.title("SCEWS v0.12.3 | TACTICAL GREEN")
     icon = ICON
     root.resizable(False, False)
     settings, load_error = load_settings()
@@ -92,8 +92,8 @@ def run_panel(monitor):
 
     panel = ttk.Frame(root, padding=18)
     panel.grid(sticky="nsew")
-    ttk.Label(panel, text="SCSAM  v0.12.2", style="Title.TLabel").grid(sticky="w")
-    ttk.Label(panel, text="STAR CITIZEN SOUND ASSIST MODULE", style="Subtitle.TLabel").grid(sticky="w", pady=(0, 10))
+    ttk.Label(panel, text="SCEWS  v0.12.3", style="Title.TLabel").grid(sticky="w")
+    ttk.Label(panel, text="STARCITIZEN EARLY WARNING SYSTEM", style="Subtitle.TLabel").grid(sticky="w", pady=(0, 10))
 
     def persist():
         try:
@@ -293,11 +293,11 @@ def run_panel(monitor):
             with Image.open(icon) as image:
                 tray_image = image.convert("RGBA")
             tray = pystray.Icon(
-                "SCSAM", tray_image, "SCSAM v0.12.2",
+                "SCEWS", tray_image, "SCEWS v0.12.3",
                 pystray.Menu(
                     pystray.MenuItem("Open control panel", lambda: tray_actions.put("open"), default=True),
                     pystray.MenuItem("MASTER ACK", lambda: commands.put(("ack", None))),
-                    pystray.MenuItem("Exit SCSAM", lambda: tray_actions.put("exit")),
+                    pystray.MenuItem("Exit SCEWS", lambda: tray_actions.put("exit")),
                 ),
             )
             tray.run_detached()
@@ -358,3 +358,4 @@ def run_panel(monitor):
         if controller is not None:
             controller.close()
         worker.join()
+

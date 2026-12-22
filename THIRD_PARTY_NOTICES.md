@@ -2,11 +2,11 @@
 
 ## Star Citizen SDK
 
-SCSAM v0.12.2 uses telemetry definitions from [Cloud Imperium Games' Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4) for Alpha 5.0.0. Copyright Cloud Imperium Games.
+SCEWS v0.12.3 uses telemetry definitions from [Cloud Imperium Games' Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4) for Alpha 5.0.0. Copyright Cloud Imperium Games.
 
-The [SDK directory](SDK/) contains the original [licence](SDK/LICENSE), [notice](SDK/NOTICE), [version information](SDK/SDK_VERSION.md), [schema notes](SDK/SCHEMAS.md) and unmodified protobuf definitions. SCSAM compiles those definitions into `SDK/telemetry.desc` and implements its own read-only Python client. The SDK viewer and game artwork are excluded.
+The [SDK directory](SDK/) contains the original [licence](SDK/LICENSE), [notice](SDK/NOTICE), [version information](SDK/SDK_VERSION.md), [schema notes](SDK/SCHEMAS.md) and unmodified protobuf definitions. SCEWS compiles those definitions into `SDK/telemetry.desc` and implements its own read-only Python client. The SDK viewer and game artwork are excluded.
 
-The Star Citizen Developer Terms and Licence apply to the SDK materials. Keep the licence and notices with copies. SCSAM is an unofficial, free, non-commercial project. Neither RSI nor Cloud Imperium Games endorses or supports it.
+The Star Citizen Developer Terms and Licence apply to the SDK materials. Keep the licence and notices with copies. SCEWS is an unofficial, free, non-commercial project. Neither RSI nor Cloud Imperium Games endorses or supports it.
 
 ## SC Telemetry Deck
 
@@ -18,8 +18,9 @@ The upstream files are subject to [MPL-2.0](LICENSES/MPL-2.0.txt). The underlyin
 
 Bundled recordings, tones and user-supplied audio have separate terms. The MIT licence for original source code does not grant rights to audio assets. Only contribute or share recordings you have permission to distribute.
 
-SCSAM uses pygame-ce, grpcio, protobuf, keyboard, pystray and Pillow. PyInstaller is used for Windows packaging. Each dependency retains its own licence.
+SCEWS uses pygame-ce, grpcio, protobuf, keyboard, pystray and Pillow. PyInstaller is used for Windows packaging. Each dependency retains its own licence.
 
-## Original SCSAM code
+## Original SCEWS code
 
-Independently developed SCSAM source code is covered by the [MIT licence](LICENSE). Star Citizen and related intellectual property belong to their respective owners.
+Independently developed SCEWS source code is covered by the [MIT licence](LICENSE). Star Citizen and related intellectual property belong to their respective owners.
+

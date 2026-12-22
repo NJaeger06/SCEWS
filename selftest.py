@@ -306,10 +306,11 @@ if __name__ == "__main__":
         path = ASSETS / "Voices" / name
         assert path.is_file() or (key == "MISSILE" and path.with_name("Missile.wav").is_file()), path
     for name in TONES.values():
-        path = ASSETS / "warning Beeps" / f"SCSAM_{name}.wav"
+        path = ASSETS / "warning Beeps" / f"SCEWS_{name}.wav"
         assert path.is_file(), path
     check_settings()
     check_hotkey()
     check_buttons()
     check_telemetry()
     print("Settings, binding and warning episode checks passed.")
+

@@ -18,7 +18,7 @@ class BindingEditor:
         self.token = None
         self.cells = {}
         win = self.win = tk.Toplevel(root)
-        win.title("SCSAM | Warning bindings")
+        win.title("SCEWS | Warning bindings")
         win.transient(root)
         win.resizable(False, False)
         set_window_icon(win)
@@ -147,3 +147,4 @@ class BindingEditor:
     def close(self):
         self.reset()
         self.win.destroy()
+
