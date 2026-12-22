@@ -219,7 +219,7 @@ def check_bindings(root):
 def check_panel():
     import gui
     import startup
-    assert startup.VERSION == "0.12.2"
+    assert startup.VERSION == "0.12.3"
     from tkinter import Tk, Entry, ttk
     root = Tk()
     root.withdraw()
@@ -309,3 +309,4 @@ if __name__ == "__main__":
     import main
     run_packaged(main)
     print("SDK schema, session, loopback, audio, gear, shield and panel checks passed.")
+

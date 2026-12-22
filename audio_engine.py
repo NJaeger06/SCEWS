@@ -1,5 +1,5 @@
 
-"""SCSAM v0.12.2 - Independent Radar Warning Audio Engine."""
+"""SCEWS v0.12.3 - Independent Radar Warning Audio Engine."""
 
 from array import array
 import time
@@ -40,7 +40,7 @@ class AudioEngine:
         self.radar_active = False
 
         print("=" * 50)
-        print("SCSAM AUDIO ENGINE v0.12.2")
+        print("SCEWS AUDIO ENGINE v0.12.3")
         print("=" * 50)
 
         pack = load_pack(voice_pack)
@@ -55,7 +55,7 @@ class AudioEngine:
             self.load(
                 self.b,
                 key,
-                ASSETS / "warning Beeps" / f"SCSAM_{name}.wav"
+                ASSETS / "warning Beeps" / f"SCEWS_{name}.wav"
             )
 
         print(
@@ -291,7 +291,7 @@ if __name__ == "__main__":
 
             print()
             print("=" * 50)
-            print("SCSAM v0.12.2 AUDIO TEST")
+            print("SCEWS v0.12.3 AUDIO TEST")
             print("=" * 50)
 
             print("1  - WOOP + PULL UP")
@@ -423,4 +423,5 @@ if __name__ == "__main__":
     finally:
 
         audio.shutdown()
-        print("[SCSAM] Audio engine offline.")
+        print("[SCEWS] Audio engine offline.")
+

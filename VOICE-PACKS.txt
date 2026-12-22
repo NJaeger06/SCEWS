@@ -1,4 +1,4 @@
-SCSAM    /    VOICE PACKS AND LANGUAGES
+SCEWS    /    VOICE PACKS AND LANGUAGES
 ========================================
 
 Use a pack
@@ -12,7 +12,7 @@ Install a pack
 Extract any ZIP first. Choose either method.
 
 1. Click Import folder and select the folder containing the recordings.
-   SCSAM copies playable, recognized warnings into your VoicePacks folder.
+   SCEWS copies playable, recognized warnings into your VoicePacks folder.
    The original folder can then be moved or removed.
 2. Click Open VoicePacks and drop the entire language folder inside.
    Click Refresh and select the folder's name in the list.
@@ -60,7 +60,8 @@ Matching rules
   Ties within each format use alphabetical order, ignoring case.
 * Vesper and RadioMale are built in. Choose a different folder name for
   your pack. Avoid names beginning with a dot. Do not use folder shortcuts.
-* The default location is %LOCALAPPDATA%\SCSAM\VoicePacks. A VoicePacks
+* New installations use %LOCALAPPDATA%\SCEWS\VoicePacks. Existing installations
+  reuse %LOCALAPPDATA%\SCSAM\VoicePacks when no SCEWS data folder exists. A VoicePacks
   folder beside the EXE also works. With a portable settings.json beside
   the EXE, that local folder is used for imports too. For duplicate names
   built-ins take priority, followed by the settings folder, then the EXE.
@@ -70,10 +71,11 @@ What you hear
 1. An individual custom sound takes priority across all packs and restarts.
    Clear override removes just that replacement and restores the current
    pack's clip. Keep the source file if you want to reassign it later.
-2. Otherwise SCSAM plays the warning from your selected pack.
+2. Otherwise SCEWS plays the warning from your selected pack.
 3. Missing or unreadable warnings use Vesper. Partial packs are fine.
    If a folder disappears, restore it under its saved name and click Refresh.
 
 All 13 altitude calls and the warning tones stay independent of packs.
 Individual replacements for those continue to work. The pack changes
 spoken warnings only. The control panel stays in English.
+

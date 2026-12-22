@@ -1,9 +1,20 @@
-SCSAM v0.12.2 for Windows x64 | Star Citizen Alpha 5.0.0
+SCEWS v0.12.3 for Windows x64 | Star Citizen Alpha 5.0.0
 
 Independent, unofficial cockpit audio assistant. Neither RSI nor Cloud Imperium
-Games endorses or supports SCSAM. Warnings may be inaccurate, delayed or missing.
-Support and privacy contact is NJaeger06 at https://github.com/NJaeger06/SCSAM/issues.
+Games endorses or supports SCEWS. Warnings may be inaccurate, delayed or missing.
+Support and privacy contact is NJaeger06 at https://github.com/NJaeger06/SCEWS/issues.
 Never post passphrases, personal data or unreviewed logs.
+
+Rebrand in v0.12.3
+SCEWS means Starcitizen Early Warning System. The app, tray, launcher, icon
+filename, build configuration and bundled tone filenames use the new name.
+The published v0.12.2 downloads still display SCSAM and use their original
+filenames. Build this source for SCEWS branding; see Source build below.
+Existing installations reuse %LOCALAPPDATA%\SCSAM when no SCEWS data folder
+exists. This keeps settings, custom sounds, imported packs and agreement memory.
+New installations use %LOCALAPPDATA%\SCEWS. Portable settings still take priority.
+Logs are named SCEWS.log in the active data folder's Logs directory.
+Exit any older SCSAM instance before starting SCEWS; they share an instance lock.
 
 Controller checks in v0.12.2
 Open MAP TOGGLES. Tap a spare controller button before selecting a cell.
@@ -33,7 +44,7 @@ restores one sound from the current pack. Vesper covers missing lines.
 Altitude calls, warning tones, toggles and bindings remain independent.
 
 Landing gear in v0.11.3
-When telemetry reports deployed gear, SCSAM immediately stops Obstacle,
+When telemetry reports deployed gear, SCEWS immediately stops Obstacle,
 collision and proximity beeps, and the Pull Up voice and woop. Sink Rate and
 altitude callouts keep their existing settings and priority while airborne.
 As soon as retraction starts, current hazards can sound again. Deploying,
@@ -41,16 +52,16 @@ unknown or missing gear readings use normal warnings. Touchdown behaviour
 is unchanged.
 
 Connect
-1. Exit older SCSAM versions from the system tray. Extract the full Windows ZIP.
-   Keep _internal beside SCSAM-Portable.exe and run SCSAM-Portable.exe.
+1. Exit older SCEWS versions from the system tray. Extract the full Windows ZIP.
+   Keep _internal beside SCEWS-Portable.exe and run SCEWS-Portable.exe.
 2. In Star Citizen, open Options > Comms, FOIP, VR & Head Tracking.
    Choose Local Only for Local Services Access and Yes for Game Telemetry.
    Leave Game Telemetry Actions and Debug Info off.
-3. In SCSAM choose TELEMETRY > AUTO CONNECT once. This saves only your choice.
-   Each time SCSAM connects, it checks which Windows process is listening at
+3. In SCEWS choose TELEMETRY > AUTO CONNECT once. This saves only your choice.
+   Each time SCEWS connects, it checks which Windows process is listening at
    127.0.0.1:2942. For Bin64/StarCitizen.exe it reads GameTelemetryPassphrase
    from USER/Client/0/Profiles/default/attributes.xml in that installation.
-   You can start SCSAM before the game. DISCONNECT turns off Auto Connect.
+   You can start SCEWS before the game. DISCONNECT turns off Auto Connect.
 4. For manual entry, copy Game Telemetry Passphrase from Star Citizen, paste
    it in TELEMETRY and click CONNECT. This also turns off Auto Connect.
    Never enter your RSI password. If Windows cannot identify the game process,
@@ -59,26 +70,26 @@ Connect
    seat and look for Monitoring, shield charge and Power/Gen/Emit indicators.
 
 Security and troubleshooting
-SCSAM uses the local gRPC stream at 127.0.0.1:2942. The game service is unencrypted.
+SCEWS uses the local gRPC stream at 127.0.0.1:2942. The game service is unencrypted.
 Keep it local. No gameplay actions are sent. No game files, registry settings or
 Windows environment settings are changed. You do not need the old 4.10 setup.
-The passphrase stays in memory only during use. SCSAM forgets it when rejected,
+The passphrase stays in memory only during use. SCEWS forgets it when rejected,
 on TELEMETRY > DISCONNECT or on exit. Closing to the tray keeps it active.
 No raw telemetry frames or passphrases are written to logs. Diagnostic logs
-record connection status and errors in %LOCALAPPDATA%\SCSAM\Logs (up to four
+record connection status and errors in the active data folder\Logs (up to four
 files of about 1 MB). After quitting, delete those files to remove diagnostics.
 Delete settings.json, CustomSounds or agreement_version.txt only if you wish
 to reset preferences, imported sounds and agreement memory respectively.
 Remove imported packs from VoicePacks to delete them. The game can revoke a passphrase with Regenerate. This affects other clients too.
 
-If SCSAM is waiting for its first frame, the local server is reachable but
+If SCEWS is waiting for its first frame, the local server is reachable but
 warnings are not active yet. Check Game Telemetry in the Comms tab. If it is
 already Yes, switch it off, then back on. Leave Game Telemetry Actions off.
-SCSAM waits up to 90 seconds for the first frame before retrying. Select
+SCEWS waits up to 90 seconds for the first frame before retrying. Select
 AUTO CONNECT again to retry immediately when using automatic mode.
 After streaming starts, five seconds without a fresh frame silences warnings
 and resets tracking. Temporary outages retry after three seconds. A rejected passphrase is not resent.
-In automatic mode SCSAM waits for an updated profile value. In manual mode
+In automatic mode SCEWS waits for an updated profile value. In manual mode
 open TELEMETRY to enter a new passphrase.
 If the server is unavailable, check that the game is running with Game Telemetry
 enabled. No administrator access is needed. See https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/
@@ -99,11 +110,12 @@ First launch
 Master 60%, Voice 30%, Warning 30%, Radar 30%.
 Sink rate, altitude callouts and low fuel start off. Other warnings start on.
 Changes save immediately. Closing the window hides it if the tray is active.
-Choose Exit SCSAM in the tray to quit fully.
+Choose Exit SCEWS in the tray to quit fully.
 
 Preferences
-New installations use %LOCALAPPDATA%\SCSAM\settings.json and CustomSounds in that folder.
-For portable use, an existing settings.json beside SCSAM.exe takes priority. To keep older preferences, copy the old settings.json and any CustomSounds folder beside the new EXE before launch. To use new defaults, launch in a fresh folder without an older settings.json or previously saved per-user preferences.
+New installations use %LOCALAPPDATA%\SCEWS\settings.json and CustomSounds in that folder.
+Existing installs may keep using %LOCALAPPDATA%\SCSAM as described above.
+For portable use, an existing settings.json beside SCEWS.exe takes priority. To keep older preferences, copy the old settings.json and any CustomSounds folder beside the new EXE before launch. To use new defaults, launch in a fresh folder without an older settings.json or previously saved per-user preferences.
 The source version uses settings.json beside settings.py.
 
 Bingo Fuel (off by default) requires engine power and positive hydrogen at or below 20% for 0.5 seconds. It rearms at 22% or after shutdown. Zero cannot be distinguished from missing fuel in this schema and is ignored.
@@ -114,7 +126,7 @@ https://github.com/Sokren/sc-telemetry-deck
 This version uses CIG's Star Citizen SDK sc-5.0.4 for Alpha 5.0.0.
 https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4
 The SDK directory includes the unmodified api.proto and types.proto, version
-information, original LICENSE and NOTICE. SCSAM compiles the definitions into
+information, original LICENSE and NOTICE. SCEWS compiles the definitions into
 telemetry.desc and implements a read-only Python client. RSI materials remain
 under the Star Citizen Developer Terms and Licence. Free, noncommercial use.
 The SDK viewer, game artwork and SDK binaries are not distributed.
@@ -122,6 +134,7 @@ The SDK viewer, game artwork and SDK binaries are not distributed.
 Source build
 Use 64-bit Python 3.12 with Tk on Windows. From the source folder run
   python -m pip install -r requirements.txt pyinstaller
+  python rebrand_test.py
   python selftest.py
   python sdk_test.py
   4_Build_EXE.bat
@@ -129,9 +142,10 @@ Use 64-bit Python 3.12 with Tk on Windows. From the source folder run
 The descriptor is supplied. To regenerate it with protoc 30.2, run
   protoc -I SDK/proto --include_imports --descriptor_set_out=SDK/telemetry.desc sc/game/telemetry/v1/api.proto
 
-dist\SCSAM-v0.12.2 contains the portable build. dist\SCSAM.exe is a single-file
+dist\SCEWS-v0.12.3 contains the portable build. dist\SCEWS.exe is a single-file
 alternative that needs a working Windows temp directory for Tcl/Tk extraction.
 If it reports an init.tcl error, use the portable folder instead.
 Pass --self-test to either executable to use dummy audio and a temporary local
-test server. Exit code 0 and "SDK self-test passed" in SCSAM.log indicate success.
+test server. Exit code 0 and "SDK self-test passed" in SCEWS.log indicate success.
 No game or real passphrase is required.
+
