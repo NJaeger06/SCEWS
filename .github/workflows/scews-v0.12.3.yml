@@ -1,0 +1,85 @@
+name: SCEWS v0.12.3 Windows pre-release
+on:
+  push:
+    branches: [release-scews-v0.12.3]
+permissions:
+  contents: read
+concurrency: scews-v0.12.3
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install build requirements
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Check settings and warnings
+        run: |
+          python rebrand_test.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python selftest.py
+      - name: Test SDK, audio, bindings and voice packs
+        run: python sdk_test.py
+      - name: Build Windows x64 executables
+        run: python -m PyInstaller --noconfirm SCEWS.spec
+      - name: Package and test both downloads
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory out
+          Copy-Item dist/SCEWS.exe out/SCEWS-v0.12.3.exe
+          Copy-Item README.txt,VOICE-PACKS.txt,LICENSE,THIRD_PARTY_NOTICES.md,LICENSES -Destination dist/SCEWS-v0.12.3 -Recurse
+          Compress-Archive -Path dist/SCEWS-v0.12.3 -DestinationPath out/SCEWS-v0.12.3-Windows.zip
+          Expand-Archive out/SCEWS-v0.12.3-Windows.zip -DestinationPath unpacked
+          foreach ($exe in 'out/SCEWS-v0.12.3.exe','unpacked/SCEWS-v0.12.3/SCEWS-Portable.exe') {
+            $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+            $p = Start-Process -FilePath (Resolve-Path $exe).Path -ArgumentList '--self-test' -WindowStyle Hidden -PassThru -Wait
+            $log = Join-Path $env:LOCALAPPDATA 'SCEWS/Logs/SCEWS.log'
+            Get-Content $log
+            if ($p.ExitCode -ne 0 -or !(Select-String -Path $log -SimpleMatch 'SDK self-test passed' -Quiet)) { throw "$exe failed" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - name: Publish tested pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cat > notes.md <<'EOF'
+          **Windows x64 · Star Citizen Alpha 5.0.0 · No Python required**
+
+          SCSAM is now **SCEWS**. The app, tray menu, launcher and warning tones use the new name. This release retains the v0.12.2 controller and MFD fixes.
+
+          Exit the older app from the system tray first. Run **SCEWS-v0.12.3.exe** directly or extract the full **SCEWS-v0.12.3-Windows.zip** and run **SCEWS-Portable.exe** beside its `_internal` folder.
+
+          SCEWS reuses existing per-user preferences, bindings, custom sounds and voice packs when no new data folder exists. Keep portable preferences beside the executable.
+
+          Both builds passed offline tests with simulated telemetry and dummy audio. Live flight and hardware inputs still need in-game verification.
+
+          [Setup guide](https://github.com/NJaeger06/SCEWS/blob/v0.12.3/README.txt) · [Report an issue](https://github.com/NJaeger06/SCEWS/issues)
+
+          ### SHA-256 checksums
+
+          EOF
+          sha256sum SCEWS-v0.12.3.exe SCEWS-v0.12.3-Windows.zip | sed 's/^/    /' >> notes.md
+          gh release create v0.12.3 SCEWS-v0.12.3.exe SCEWS-v0.12.3-Windows.zip --prerelease --target 2930f378e667488f4cb9a995bc5a6d911e72a92a --title 'SCEWS v0.12.3 — Starcitizen Early Warning System' --notes-file notes.md
