@@ -2,7 +2,7 @@
 
 *Fly by instinct. Listen to your ship.*
 
-**v0.12.3 source · Windows x64 · Star Citizen Alpha 5.0.0**
+**v0.12.3 pre-release · Windows x64 · Star Citizen Alpha 5.0.0**
 
 SCEWS turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCEWS runs alongside the game and leaves flight controls to you.
 
@@ -10,13 +10,13 @@ SCEWS turns your ship's telemetry into spoken warnings and cockpit tones. Choose
 
 > **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCEWS is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
-## [Download the published Windows build (v0.12.2)](https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.2)
+## [Download SCEWS v0.12.3 for Windows](https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.3)
 
-The source on this branch is **SCEWS v0.12.3**. A Windows build with the new branding has not been published yet. The previous v0.12.2 downloads still display SCSAM and retain their original filenames.
+**No Python required.** Download [`SCEWS-v0.12.3.exe`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.3/SCEWS-v0.12.3.exe) and run it directly.
 
-**No Python required.** Download [`SCSAM-v0.12.2.exe`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.2/SCSAM-v0.12.2.exe) and run the standalone app directly.
+For the portable version, download [`SCEWS-v0.12.3-Windows.zip`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.3/SCEWS-v0.12.3-Windows.zip), extract the entire archive, and run `SCEWS-Portable.exe`. Keep the `_internal` folder beside it.
 
-Prefer the portable ZIP? Download [`SCSAM-v0.12.2-Windows.zip`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.2/SCSAM-v0.12.2-Windows.zip), extract the complete archive, and run `SCSAM-Portable.exe`. Keep the `_internal` folder beside it.
+Upgrading from v0.12.2? Exit the old app from the system tray first. SCEWS reuses your existing per-user settings, bindings and voice packs. If you saved settings beside the executable, keep them beside the new one.
 
 Then follow [Connect to your ship](#connect-to-your-ship) below.
 

@@ -8,8 +8,9 @@ Never post passphrases, personal data or unreviewed logs.
 Rebrand in v0.12.3
 SCEWS means Starcitizen Early Warning System. The app, tray, launcher, icon
 filename, build configuration and bundled tone filenames use the new name.
-The published v0.12.2 downloads still display SCSAM and use their original
-filenames. Build this source for SCEWS branding; see Source build below.
+Download SCEWS-v0.12.3.exe or SCEWS-v0.12.3-Windows.zip from
+https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.3
+For the ZIP, extract everything and run SCEWS-Portable.exe beside _internal.
 Existing installations reuse %LOCALAPPDATA%\SCSAM when no SCEWS data folder
 exists. This keeps settings, custom sounds, imported packs and agreement memory.
 New installations use %LOCALAPPDATA%\SCEWS. Portable settings still take priority.

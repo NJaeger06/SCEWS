@@ -1,9 +1,9 @@
 # SCEWS changelog
 
-## v0.12.3 - 22 December 2026 (source; Windows build pending)
+## v0.12.3 - 23 December 2026 (Windows pre-release)
 
 - Rename the project to SCEWS (Starcitizen Early Warning System), including app windows, tray menus, launcher, icon filename, build outputs and bundled warning-tone filenames.
-- Update repository links and documentation. Published v0.12.2 binaries retain their original names and branding.
+- Update repository links and documentation. Publish the standalone EXE and portable ZIP under the SCEWS name.
 - Keep portable preferences and reuse existing SCSAM per-user data when no SCEWS data folder exists. Preserve custom clips, imported voice packs, bindings and agreement memory.
 - Share the legacy single-instance lock with older builds to prevent both versions playing alerts together.
 
