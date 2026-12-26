@@ -20,6 +20,14 @@ Upgrading from v0.12.2? Exit the old app from the system tray first. SCEWS reuse
 
 Then follow [Connect to your ship](#connect-to-your-ship) below.
 
+## Video tutorial
+
+Watch the SCEWS introduction and setup walkthrough on YouTube.
+
+[![Watch the SCEWS video tutorial](https://img.youtube.com/vi/1BhEQTr7-BM/hqdefault.jpg)](https://youtu.be/1BhEQTr7-BM)
+
+[Watch the tutorial on YouTube](https://youtu.be/1BhEQTr7-BM)
+
 ## Toggle warnings in flight
 
 Flying low? Put **Altitude callouts** on one MFD button and **Proximity** on another. Switch either off during the run and press again to restore it. **Collision** controls the urgent Obstacle warning separately.
