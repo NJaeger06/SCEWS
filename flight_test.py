@@ -40,7 +40,56 @@ def check_flight(processor, frame):
     coupled.active = False
     step()
     coupled.enabled = True
+    step(modes=("DECOUPLED", None))
     step()
+
+    # An omitted message must not sound like OFF or erase the last reading.
+    coupled.active = limiter.active = True
+    step(modes=("COUPLED", "LIMITER_ON"))
+    settings.ClearField("ifcs_coupled")
+    settings.ClearField("ifcs_speed_limiter")
+    step()
+    coupled, limiter = settings.ifcs_coupled, settings.ifcs_speed_limiter
+    coupled.enabled = limiter.enabled = True
+    coupled.active = limiter.active = False
+    step(modes=("DECOUPLED", "LIMITER_OFF"))
+    step()
+
+    # IFCS is running. Changes in toggle permission alone are silent.
+    settings.ifcs_core.active = True
+    coupled.active = limiter.active = True
+    step(modes=("COUPLED", "LIMITER_ON"))
+    coupled.enabled = limiter.enabled = False
+    step()
+    coupled.active = limiter.active = False
+    step(modes=("DECOUPLED", "LIMITER_OFF"))
+    coupled.enabled = limiter.enabled = True
+    step()
+
+    # Shutdown and restart are silent, even with both modes changing.
+    coupled.active = limiter.active = True
+    step(modes=("COUPLED", "LIMITER_ON"))
+    settings.ifcs_core.active = False
+    coupled.active = limiter.active = False
+    step()
+    settings.ifcs_core.active = True
+    step()
+    # Gaps expire per control even when other telemetry keeps streaming.
+    from unittest.mock import patch
+    with patch("flight_calls.monotonic", return_value=100.0) as clock:
+        step()
+        coupled.active = limiter.active = True
+        step(modes=("COUPLED", "LIMITER_ON"))
+        settings.ClearField("ifcs_coupled")
+        clock.return_value = 100.7
+        step()
+        clock.return_value = 101.2
+        coupled = settings.ifcs_coupled
+        coupled.enabled = True
+        coupled.active = limiter.active = False
+        step(modes=(None, "LIMITER_OFF"))
+    processor.reset()
+    step(level=.95)
     step("BOOST_50", .50)
     step(level=.49)
     step(level=.51)
