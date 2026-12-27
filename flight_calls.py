@@ -1,4 +1,6 @@
 """One-shot flight changes. Track telemetry even while a toggle is muted."""
+from time import monotonic
+
 FLIGHT_TOGGLES = {
     "COUPLING": "Coupled mode", "LIMITER": "Speed limiter",
     "BOOST_50": "Boost 50%", "BOOST_LOW": "Boost low (25%)",
@@ -19,6 +21,7 @@ MODES = {
 LIMITS = {"BOOST_CRIT": .10, "BOOST_LOW": .25, "BOOST_50": .50}
 MARGIN = .05
 EPS = 1e-7
+MODE_MAX_GAP = 1.0  # Match the processor's interrupted-frame reset.
 
 
 class FlightCalls:
@@ -38,11 +41,26 @@ class FlightCalls:
     def mode_changes(self, flight, read, warnings):
         """Emit mode transitions on this frame only, independent of the warning queue."""
         settings = read(flight, "settings")
+        core = read(read(settings, "ifcs_core"), "active")
+        if core is False:
+            # Power loss is not a pilot switching both modes off.
+            self.modes.clear()
+            return
+
+        now = monotonic()
         for key, (field, on, off) in MODES.items():
             state = read(settings, field)
-            active = read(state, "active") if read(state, "enabled") else None
-            old, self.modes[key] = self.modes.get(key), active
-            if active is not None and old is not None and old != active and warnings[key]:
+            active = read(state, "active")
+            # The SDK's enabled flag describes whether the pilot can toggle
+            # the control. When IFCS is running, active gives its actual state.
+            # Without core status, require enabled to trust the reading.
+            if active is None or (core is None and not read(state, "enabled")):
+                continue
+
+            old, seen = self.modes.get(key, (None, now))
+            self.modes[key] = active, now
+            if (old is not None and old != active and now - seen <= MODE_MAX_GAP
+                    and warnings[key]):
                 yield key, on if active else off
 
     def update_boost(self, flight, read, warnings, now):
